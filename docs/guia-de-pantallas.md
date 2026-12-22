@@ -136,6 +136,17 @@ Si la persona creó su cuenta antes de pasar por recepción, ya aparece en Atlet
 2. Las clases que no usó vencen con su plan y no pasan al siguiente.
 3. La pestaña **Planes** de la ficha muestra todos los planes que tuvo y desde cuándo es atleta.
 
+### 7 bis. Corregir, congelar o quitar un plan
+
+En **Atletas**, recepción abre el panel de **Membresía** y pulsa **Corregir, congelar o quitar** en el plan actual, o el botón de ajustes de un plan que sigue. Se abre, en el mismo panel:
+
+1. **Corregir:** cambiar el plan o la fecha de inicio, si se eligió mal. Antes de guardar muestra en qué fecha vencería. Con clases usadas o reservadas, solo se cambia a un plan con clases suficientes.
+2. **Congelar:** por viaje o lesión, desde un día hasta otro, o sin fecha de regreso si aún no se sabe. En esos días no puede reservar, y el vencimiento se corre los días del plan que estuvo congelado. Con una pausa abierta, luego se pone el último día congelado; también se puede quitar la pausa, y el vencimiento vuelve al de antes.
+3. **Quitar 1 clase extra:** aparece solo si el plan tiene clases extra, para deshacer una sumada por error.
+4. **Quitar este plan:** para un plan asignado por error. Solo si no tiene clases usadas ni reservadas; si las tiene, el botón explica por qué no se puede. Queda en su historial como quitado.
+
+Si un cambio cancelaría reservas (por ejemplo, congelar días que ya tenía reservados), el aplicativo dice cuántas y pide confirmación. Cada clase cancelada vuelve a su plan.
+
 ### 8. Cambios en el horario
 
 1. **Mover o corregir un turno:** en Gestión de clases, **Editar** (solo si aún no empieza). El cupo no puede quedar por debajo de las reservas que ya tiene.
@@ -193,7 +204,7 @@ Recepción trabaja en cinco pantallas, más el Calendario, donde puede abrir cua
 | Dashboard | Resumen de hoy: clases, reservas, asistencia real, ocupación y la lista de turnos del día. En **Reportes por fechas**, la ocupación, la asistencia por atleta, los planes por vencer y el Excel |
 | Check-in | Elegir el turno y marcar quién llegó; agrega a quien llega sin reserva |
 | Gestión de clases | Crear o editar turnos uno por uno, generar el horario de varias semanas o dejar un día sin clases |
-| Atletas (clientes) | Habilitar un documento, asignar planes, sumar una clase extra y poner la contraseña de quien no tiene correo. Un plan nuevo del mismo tipo se propone para empezar cuando termina el actual. Con el botón de calendario, abrir la ficha del atleta: reservar o cancelar por él, sus planes de siempre y su historial |
+| Atletas (clientes) | Habilitar un documento, asignar planes, sumar una clase extra, corregir, congelar o quitar un plan ya asignado y poner la contraseña de quien no tiene correo. Un plan nuevo del mismo tipo se propone para empezar cuando termina el actual. Con el botón de calendario, abrir la ficha del atleta: reservar o cancelar por él, sus planes de siempre y su historial |
 | Planes y precios | Crear, editar y desactivar los planes del catálogo |
 
 - **Habilitar un documento:** con DNI, el nombre se completa solo desde RENIEC. Luego se elige el plan con tarjetas agrupadas en Lunes a viernes y Fin de semana; la fecha de vencimiento se calcula sola.
@@ -229,6 +240,10 @@ Recepción trabaja en cinco pantallas, más el Calendario, donde puede abrir cua
 <img src="capturas/19-staff-ficha-planes-movil.png" alt="Ficha del atleta, pestaña Planes, en celular" width="300">
 
 *Pestaña Planes, en celular: todos los planes que tuvo, con fechas, clases usadas, precio y cuándo se asignó.*
+
+![Corregir, congelar o quitar un plan](capturas/22-staff-membresia-corregir-escritorio.png)
+
+*Membresía → Corregir, congelar o quitar: corregir el plan o la fecha, congelar y, más abajo, quitar el plan.*
 
 ## Administrador
 
@@ -297,12 +312,13 @@ Revisión del 22 de diciembre de 2026, recorriendo cada flujo de punta a punta e
 
 | N.º | Hueco | Qué pasa hoy | Propuesta |
 |---|---|---|---|
-| 1 | **Plan asignado por error** | Recepción no puede quitarlo ni corregirlo desde la pantalla, aunque la API sí lo permite | Agregar en el panel de Membresía: corregir el plan o la fecha, congelar, quitar el plan y quitar una clase extra (`PUT /api/membresias/{id}`, `.../estado` y `.../quitar-clase-extra`) |
-| 2 | **El único administrador olvida su contraseña** | "Olvidé mi contraseña" es solo para atletas y coaches, y el arranque de la API solo crea un administrador si no hay ninguno: queda sin acceso | Tener siempre dos administradores. Si se quiere una salida técnica, que la API restablezca la clave del primer administrador con una opción de configuración |
-| 3 | **"Olvidé mi contraseña" con un documento del personal** | Al staff o a un administrador le responde "Tu documento no está en la lista del CAR", que no es cierto | Responder "Pide al administrador que te ponga una contraseña nueva" |
-| 4 | **Corregir el nombre o el documento de un atleta** | La API lo permite (staff el nombre, administrador también el documento), pero no hay pantalla: el Gestor solo lista al personal | Agregarlo en la ficha del atleta |
-| 5 | **Aviso al atleta** si su turno cambia de hora o se cancela | Solo se entera si tiene la app abierta | Correo, WhatsApp o notificación (F13 en PENDIENTES) |
-| 6 | **El atleta no ve los planes y precios** | La tarjeta "Sin plan de fin de semana" solo dice "Pídelo en recepción" | Lista de planes para el atleta (F10 en PENDIENTES) |
-| 7 | **Correo sin autorizar en Brevo** | Si el correo no sale, nadie puede crear su cuenta solo ni recuperar su contraseña | Autorizar las IP en Brevo antes de abrir al público. Mientras tanto, recepción pone la contraseña |
+| 1 | **El único administrador olvida su contraseña** | "Olvidé mi contraseña" es solo para atletas y coaches, y el arranque de la API solo crea un administrador si no hay ninguno: queda sin acceso | Tener siempre dos administradores. Si se quiere una salida técnica, que la API restablezca la clave del primer administrador con una opción de configuración |
+| 2 | **"Olvidé mi contraseña" con un documento del personal** | Al staff o a un administrador le responde "Tu documento no está en la lista del CAR", que no es cierto | Responder "Pide al administrador que te ponga una contraseña nueva" |
+| 3 | **Corregir el nombre o el documento de un atleta** | La API lo permite (staff el nombre, administrador también el documento), pero no hay pantalla: el Gestor solo lista al personal | Agregarlo en la ficha del atleta |
+| 4 | **Aviso al atleta** si su turno cambia de hora o se cancela | Solo se entera si tiene la app abierta | Correo, WhatsApp o notificación (F13 en PENDIENTES) |
+| 5 | **El atleta no ve los planes y precios** | La tarjeta "Sin plan de fin de semana" solo dice "Pídelo en recepción" | Lista de planes para el atleta (F10 en PENDIENTES) |
+| 6 | **Correo sin autorizar en Brevo** | Si el correo no sale, nadie puede crear su cuenta solo ni recuperar su contraseña | Autorizar las IP en Brevo antes de abrir al público. Mientras tanto, recepción pone la contraseña |
+
+Resuelto el 22 de diciembre: un plan asignado por error ya se corrige, se congela o se quita desde el panel de Membresía ([paso 7 bis](#7-bis-corregir-congelar-o-quitar-un-plan)).
 
 Revisado y sin hueco: quitar a un atleta libera sus reservas futuras; una falta gasta la clase; el cupo de un turno no baja de sus reservas; un plan nuevo del mismo tipo no se superpone; quien crea su cuenta sin pasar por recepción aparece en el filtro Sin plan.

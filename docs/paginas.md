@@ -66,7 +66,7 @@ Qué tiene cada pantalla, quién la ve, qué endpoints usa y qué eventos de tie
 - **Confirmación antes de actuar.** Cada botón que cambia algo pregunta primero en un diálogo (`Confirmaciones`, botones "Volver" y "Sí, …"):
   - Atleta: reservar y cancelar una reserva (en el calendario y en Mis reservas).
   - Check-in: marcar o quitar la asistencia, "Asistieron todos" y "Agregar y marcar".
-  - Atletas: asignar plan, "+1 clase extra", guardar contraseña, quitar y volver a habilitar.
+  - Atletas: asignar plan, "+1 clase extra", corregir, congelar o quitar un plan, quitar una clase extra, guardar contraseña, quitar y volver a habilitar.
   - Ya la tenían: cancelar turno, dejar el día sin clases, desactivar plan o usuario, y cerrar la sesión del televisor.
 - **Listas largas** (`.lista-desplazable` y la directiva `appFinDeLista`): tienen su propio desplazamiento, así la página no se alarga y los filtros y la búsqueda quedan a la vista. Al llegar al final se carga sola la página siguiente; "Cargar más" queda como respaldo. Se usa en Atletas, Gestor de usuarios, el historial de Mis reservas, la lista del check-in y, en Configuración, Feriados y Frases. Feriados y frases llegan completos de la API (son listas cortas) y se muestran de 15 en 15.
 - **Ayudas al pasar el mouse (`title`):** van en tres casos.
@@ -240,7 +240,13 @@ Dos pestañas: **Hoy** y **Reportes por fechas**.
 - **Membresía del atleta** (panel, `membresia-atleta.*`): ningún plan viene elegido; el botón dice "Elige un plan para asignar" hasta que se elija uno. Asignar otro plan con inicio y vencimiento, "+1 clase extra", poner la contraseña de quien no tiene correo confirmado (la primera o una nueva; se la dicen en persona y la cambia en "Mi cuenta") y quitar el plan.
   - Debajo del plan actual se listan los que siguen del mismo tipo ("Luego: …", de `AtletaDto.siguientes`).
   - La fecha de inicio se propone al día siguiente de que termina el último plan de ese tipo ("Inicio · al terminar el actual"): dos planes del mismo tipo no se superponen y así los días se suman. Si igual se elige una fecha que se cruza, la API responde con la fecha desde la que puede empezar.
-- **Endpoints:** `GET /api/atletas`, resumen, `consultar-documento`, habilitar, membresías, `vigencia`, clase extra, contraseña sin correo y estado.
+- **Corregir, congelar o quitar un plan** (`gestionar-membresia.*`, dentro del panel de Membresía): se abre con "Corregir, congelar o quitar" bajo el plan actual, o con el botón de ajustes de un plan que sigue, y se vuelve con la flecha. Cuatro bloques:
+  - **Corregir:** plan del mismo tipo y fecha de inicio; muestra "Vencería el …" antes de guardar (`vigencia`). Si el plan con que se vendió ya no está en el catálogo, aparece igual como opción.
+  - **Congelar:** desde y hasta, o "Aún no sabe cuándo vuelve" (pausa abierta). Con una pausa abierta, pide el último día congelado; con cualquier pausa, "Quitar la pausa".
+  - **Clases extra:** "Quitar 1 clase extra" solo si `clasesExtra > 0`.
+  - **Quitar el plan:** apagado si tiene clases usadas o reservadas, con el motivo en el título y debajo del botón.
+  - Al congelar o quitar la pausa se envían el plan y la fecha que ya tiene, no lo que esté a medio editar en Corregir. Si la API responde 409 por reservas que se cancelarían, se pide confirmación y se repite con `confirmarCancelaciones=true` (`Confirmaciones.conConfirmacion`). Al terminar, el atleta se recarga y el panel vuelve a su vista normal.
+- **Endpoints:** `GET /api/atletas`, resumen, `consultar-documento`, habilitar, membresías, `vigencia`, clase extra y quitarla, corregir o congelar (`PUT /api/membresias/{id}`), quitar un plan (`PUT /api/membresias/{id}/estado`), contraseña sin correo y estado.
 - **Tiempo real:** `AtletasCambiaron` trae el Id de quien cambió: se pide solo esa persona y se reemplaza su fila (o sale si ya no cumple el filtro), sin perder las páginas cargadas. `PlanesCambiaron` recarga los planes.
 
 ## Planes y precios — `/planes`

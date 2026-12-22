@@ -1,0 +1,66 @@
+@let m = membresia();
+<div class="cabeza">
+  <button class="boton-icono" type="button" (click)="volver.emit()" aria-label="Volver" title="Volver a la membresía"><span class="icono">arrow_back</span></button>
+  <div>
+    <div class="nombre-plan">{{ m.nombrePlan }} · {{ m.tipo === 'Regular' ? 'Regular' : 'Fin de semana' }}</div>
+    <div class="tenue pequeno">Del {{ fechaCorta(m.fechaInicio) }} al {{ fechaCorta(m.fechaFin) }} · {{ nombresEstado[m.estado] }} · {{ m.usadas }} usadas y {{ m.reservadas }} reservadas de {{ m.clasesTotales }}</div>
+  </div>
+</div>
+
+<section class="bloque">
+  <div class="rotulo">Corregir</div>
+  <span class="tenue pequeno">Si se eligió mal el plan o la fecha de inicio. Con clases usadas o reservadas, solo se cambia a un plan con clases suficientes.</span>
+  <label class="etiqueta">Plan
+    <select class="campo" [ngModel]="planId()" (ngModelChange)="planId.set($event)">
+      @if (planActualFueraDeCatalogo()) { <option [value]="m.planId">{{ m.nombrePlan }} (el actual, ya no está en el catálogo)</option> }
+      @for (plan of opciones(); track plan.id) {
+        <option [value]="plan.id">{{ plan.nombre }} · {{ plan.clases }} clases · {{ plan.semanas }} sem. · {{ soles(plan.precio) }}</option>
+      }
+    </select>
+  </label>
+  <label class="etiqueta">Inicio<input class="campo" type="date" [ngModel]="inicio()" (ngModelChange)="inicio.set($event)"></label>
+  @if (venceria()) { <div class="tenue pequeno">Vencería el {{ venceria() }}{{ m.pausa ? ', más los días congelados' : '' }}.</div> }
+  <button class="boton" type="button" [disabled]="envio.ocupado() || !hayCorreccion()" [title]="hayCorreccion() ? null : 'Cambia el plan o la fecha para corregir'" (click)="corregir()">Guardar corrección</button>
+</section>
+
+<section class="bloque">
+  <div class="rotulo">Congelar</div>
+  @if (m.pausa; as pausa) {
+    <div class="pausa"><span class="icono">ac_unit</span>{{ textoPausa(pausa) }}</div>
+    @if (!pausa.hasta) {
+      <span class="tenue pequeno">Cuando sepa cuándo vuelve, pon el último día congelado: el vencimiento se corre esos días.</span>
+      <div class="fila">
+        <label class="etiqueta">Último día congelado<input class="campo" type="date" [min]="pausa.desde" [ngModel]="pausaHasta()" (ngModelChange)="pausaHasta.set($event)"></label>
+        <button class="boton" type="button" [disabled]="envio.ocupado() || !pausaHasta()" (click)="ponerRegreso()">Poner regreso</button>
+      </div>
+    }
+    <button class="boton-texto peligro" type="button" [disabled]="envio.ocupado()" (click)="quitarPausa()">Quitar la pausa</button>
+  } @else if (vencida()) {
+    <span class="tenue pequeno">El plan ya venció: no se congela.</span>
+  } @else {
+    <span class="tenue pequeno">Por viaje o lesión. En esos días no puede reservar, y el vencimiento se corre los días del plan que estuvo congelado.</span>
+    <div class="fila">
+      <label class="etiqueta">Desde<input class="campo" type="date" [min]="m.fechaInicio" [max]="m.fechaFin" [ngModel]="pausaDesde()" (ngModelChange)="pausaDesde.set($event)"></label>
+      <label class="etiqueta">Hasta<input class="campo" type="date" [min]="pausaDesde()" [disabled]="sinRegreso()" [ngModel]="pausaHasta()" (ngModelChange)="pausaHasta.set($event)"></label>
+    </div>
+    <label class="casilla"><input type="checkbox" [ngModel]="sinRegreso()" (ngModelChange)="sinRegreso.set($event)">Aún no sabe cuándo vuelve</label>
+    <button class="boton" type="button" [disabled]="envio.ocupado()" (click)="congelar()"><span class="icono">ac_unit</span>Congelar</button>
+  }
+</section>
+
+@if (m.clasesExtra > 0) {
+  <section class="bloque">
+    <div class="rotulo">Clases extra</div>
+    <span class="tenue pequeno">Tiene {{ plural(m.clasesExtra, 'clase extra', 'clases extra') }}. Si se sumó por error, se quita una a la vez.</span>
+    <button class="boton" type="button" [disabled]="envio.ocupado()" (click)="quitarClaseExtra()">Quitar 1 clase extra</button>
+  </section>
+}
+
+@if (envio.mensaje()) { <div class="error-texto">{{ envio.mensaje() }}</div> }
+
+<section class="bloque">
+  <div class="rotulo">Quitar el plan</div>
+  <span class="tenue pequeno">Para un plan asignado por error. Queda en su historial como quitado.</span>
+  <button class="boton-peligro" type="button" [disabled]="envio.ocupado() || !!motivoNoQuitar()" [title]="motivoNoQuitar()" (click)="quitarPlan()"><span class="icono">delete</span>Quitar este plan</button>
+  @if (motivoNoQuitar()) { <span class="tenue pequeno">{{ motivoNoQuitar() }}</span> }
+</section>

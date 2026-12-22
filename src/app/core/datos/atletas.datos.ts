@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Api, Filtros } from '../api/api';
 import {
-  AtletaDto, ConsultaDocumentoDto, HabilitarAtletaRequest, MembresiaDto, PaginaDto, ReservaDeAtletaDto, ReservaDto, ResumenAtletasDto,
+  AtletaDto, ConsultaDocumentoDto, EditarMembresiaRequest, HabilitarAtletaRequest, MembresiaDto, PaginaDto, ReservaDeAtletaDto, ReservaDto, ResumenAtletasDto,
   SemanaDto, TipoPlan, VigenciaDto
 } from '../modelos/tipos';
 
@@ -58,6 +58,16 @@ export class AtletasDatos {
 
   quitarClaseExtra(membresiaId: string) {
     return this.api.put<MembresiaDto>(`/api/membresias/${membresiaId}/quitar-clase-extra`);
+  }
+
+  /** Corrige el plan o la fecha, y congela. Si cancelaría reservas responde 409 hasta confirmar. */
+  editarMembresia(membresiaId: string, datos: EditarMembresiaRequest, confirmarCancelaciones: boolean) {
+    return this.api.put<MembresiaDto>(`/api/membresias/${membresiaId}`, datos, { confirmarCancelaciones });
+  }
+
+  /** Quitar un plan asignado por error: solo si no tiene clases usadas ni reservadas. */
+  quitarMembresia(membresiaId: string) {
+    return this.api.put<void>(`/api/membresias/${membresiaId}/estado`, { activo: false });
   }
 
   /** La semana como la ve el atleta; puedeCancelar sigue la regla de recepción (sin plazo mínimo). */

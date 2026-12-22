@@ -1,6 +1,7 @@
 import { Component, computed, effect, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { PanelLateral } from '../../../compartido/panel-lateral/panel-lateral';
+import { GestionarMembresia } from './gestionar-membresia';
 import { AccesoDatos } from '../../../core/datos/acceso.datos';
 import { AtletasDatos } from '../../../core/datos/atletas.datos';
 import { AtletaDto, MembresiaDto, PlanDto, TipoPlan } from '../../../core/modelos/tipos';
@@ -10,10 +11,13 @@ import { Envio } from '../../../core/ui/envio';
 import { fechaCorta, hoyPeru, sumarDias } from '../../../core/utiles/fechas';
 import { NOMBRE_DOCUMENTO, NOMBRE_ESTADO_MEMBRESIA, soles } from '../../../core/utiles/textos';
 
-/** Membresía de un atleta: asignar o renovar un plan, clase extra, contraseña si no tiene correo, y desactivar. */
+/**
+ * Membresía de un atleta: asignar o renovar un plan, clase extra, contraseña si no tiene correo, y desactivar.
+ * "Gestionar" abre, en el mismo panel, la corrección de un plan ya asignado (corregir, congelar o quitarlo).
+ */
 @Component({
   selector: 'app-membresia-atleta',
-  imports: [FormsModule, PanelLateral],
+  imports: [FormsModule, PanelLateral, GestionarMembresia],
   templateUrl: './membresia-atleta.html',
   styleUrl: './membresia-atleta.scss'
 })
@@ -36,6 +40,8 @@ export class MembresiaAtleta {
   /** El día en que empieza de verdad según la API: un plan regular pedido para un sábado empieza el lunes. */
   protected readonly iniciaEl = signal<string | null>(null);
   protected readonly ponerClave = signal(false);
+  /** El plan que se está corrigiendo; null = la vista normal del panel. */
+  protected readonly gestionando = signal<MembresiaDto | null>(null);
   protected clave = '';
   protected readonly nombresDocumento = NOMBRE_DOCUMENTO;
   protected readonly nombresEstado = NOMBRE_ESTADO_MEMBRESIA;
@@ -68,6 +74,11 @@ export class MembresiaAtleta {
   constructor() {
     effect(() => this.inicio.set(this.inicioSugerido()));
     effect(() => void this.calcularVencimiento(this.elegido(), this.inicio()));
+  }
+
+  /** Tras corregir, el atleta se recarga: se vuelve a la vista normal con sus datos nuevos. */
+  protected alGestionar(): void {
+    this.cambiado.emit();
   }
 
   protected cambiarTipo(tipo: TipoPlan): void {

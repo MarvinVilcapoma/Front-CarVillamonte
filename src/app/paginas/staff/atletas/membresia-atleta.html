@@ -1,4 +1,7 @@
 <app-panel-lateral titulo="Membresía" [ancho]="420" (cerrar)="cerrar.emit()">
+  @if (gestionando(); as m) {
+  <app-gestionar-membresia [membresia]="m" [nombreAtleta]="atleta().nombre" [planes]="planes()" (volver)="gestionando.set(null)" (cambiado)="alGestionar()" />
+  } @else {
   <div>
     <div class="nombre">{{ atleta().nombre }}</div>
     <div class="tenue">{{ nombresDocumento[atleta().tipoDocumento] }} {{ atleta().documento }} · {{ atleta().tieneCuenta ? 'Cuenta activa' : 'Sin cuenta' }}</div>
@@ -14,13 +17,15 @@
       <div class="linea"><span>{{ m.nombrePlan }} · {{ m.clasesTotales }} clases</span><span class="titulo oro">{{ m.disponibles }} disp.</span></div>
       <div class="barra gruesa"><span class="gris" [style.width.%]="porcentajeUsado()"></span></div>
       <div class="tenue pequeno">{{ m.usadas }} usadas y {{ m.reservadas }} reservadas · del {{ fechaCorta(m.fechaInicio) }} al {{ fechaCorta(m.fechaFin) }} · {{ nombresEstado[m.estado] }}</div>
+      <button class="boton-texto gestionar" type="button" (click)="gestionando.set(m)"><span class="icono">tune</span>Corregir, congelar o quitar</button>
     } @else {
       <div class="linea"><span>Sin plan {{ tipo() === 'Regular' ? 'regular' : 'de fin de semana' }}</span></div>
     }
     @for (m of siguientes(); track m.id) {
       <div class="siguiente">
         <span class="icono">event_upcoming</span>
-        <span>{{ m.estado === 'PorIniciar' ? 'Luego' : 'También' }}: {{ m.nombrePlan }} · {{ m.clasesTotales }} clases · del {{ fechaCorta(m.fechaInicio) }} al {{ fechaCorta(m.fechaFin) }} · {{ nombresEstado[m.estado] }}</span>
+        <span class="texto-siguiente">{{ m.estado === 'PorIniciar' ? 'Luego' : 'También' }}: {{ m.nombrePlan }} · {{ m.clasesTotales }} clases · del {{ fechaCorta(m.fechaInicio) }} al {{ fechaCorta(m.fechaFin) }} · {{ nombresEstado[m.estado] }}</span>
+        <button class="boton-icono chico" type="button" title="Corregir, congelar o quitar este plan" aria-label="Gestionar este plan" (click)="gestionando.set(m)"><span class="icono">tune</span></button>
       </div>
     }
   </div>
@@ -54,7 +59,9 @@
     </form>
   }
   @if (envio.mensaje()) { <div class="error-texto">{{ envio.mensaje() }}</div> }
+  }
 
+  @if (!gestionando()) {
   <div pie>
     <button class="boton-oro boton-ancho" type="button" [disabled]="envio.ocupado() || !elegido()" (click)="asignar()">{{ elegido() ? 'Asignar ' + elegido()!.nombre : 'Elige un plan para asignar' }}</button>
     <button class="boton boton-ancho" type="button" [disabled]="envio.ocupado() || !admiteClaseExtra()" [title]="actual()?.estado === 'Vencida' ? 'El plan ya venció: asigna uno nuevo' : ''" (click)="claseExtra()">+1 clase extra al plan actual</button>
@@ -65,4 +72,5 @@
       <button class="boton-peligro" type="button" [disabled]="envio.ocupado()" (click)="desactivar()"><span class="icono">person_remove</span>Quitar</button>
     </div>
   </div>
+  }
 </app-panel-lateral>

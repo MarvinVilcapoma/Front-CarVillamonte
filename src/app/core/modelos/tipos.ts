@@ -76,7 +76,11 @@ export interface MembresiaDto {
   estado: EstadoMembresia; diasRestantes: number; pausa: PausaDto | null;
   /** false = recepción la quitó (solo llega así al pedir estado Inactivos o Todos). asignadaEn: cuándo se vendió. */
   activa: boolean; asignadaEn: string | null;
+  /** Clases sumadas con "+1 clase extra" (ya van en clasesTotales). */
+  clasesExtra: number;
 }
+/** pausa: sin enviar = no se toca; null = se quita; con hasta null = pausa abierta. */
+export interface EditarMembresiaRequest { planId: string; fechaInicio: string; pausa?: PausaDto | null; }
 export interface AtletaDto {
   id: string; tipoDocumento: TipoDocumento; documento: string; nombre: string; nombreConsultado: boolean; iniciales: string;
   tieneCuenta: boolean; habilitadoEn: string; planRegular: MembresiaDto | null; planFinDeSemana: MembresiaDto | null; siguientes: MembresiaDto[]; activo: boolean;

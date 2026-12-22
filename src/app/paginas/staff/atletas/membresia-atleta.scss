@@ -21,3 +21,6 @@
 .clave { align-items: stretch; }
 .fila-clave { display: flex; gap: 8px; .campo { flex: 1; } }
 .secundarios { display: flex; gap: 10px; .boton { flex: 1; } }
+.gestionar { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--oro); .icono { font-size: 18px; } }
+.texto-siguiente { flex: 1; min-width: 0; }
+.boton-icono.chico { width: 32px; height: 32px; flex: none; .icono { font-size: 18px; } }
