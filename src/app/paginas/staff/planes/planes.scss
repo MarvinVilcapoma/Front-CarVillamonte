@@ -1,0 +1,12 @@
+:host { display: contents; }
+/* No se llama "barra": esa es la barra de progreso global (6 px de alto) y ocultaba el botón. */
+.barra-superior { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 14px; }
+.grupo { display: flex; flex-direction: column; gap: 12px; }
+.encabezado { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; .titulo { font-size: 26px; } .tenue { font-size: 13px; } }
+.tarjetas { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.plan { padding: 18px; border-radius: 16px; background: var(--tarjeta); border: 1px solid var(--borde); display: flex; flex-direction: column; gap: 10px; }
+.arriba { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.nombre { font-size: 30px; }
+.precio { display: flex; align-items: baseline; gap: 8px; .titulo { font-size: 44px; } .tenue { font-size: 13px; } }
+.datos { display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: #d0d0d0; span { display: flex; align-items: center; gap: 8px; } .icono { font-size: 18px; } }
+.uso { margin-top: auto; padding-top: 10px; border-top: 1px solid #1c1c1c; font-size: 12px; color: #7a7a7a; }

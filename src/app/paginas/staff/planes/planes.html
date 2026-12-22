@@ -1,0 +1,32 @@
+<div class="barra-superior">
+  <span class="tenue">{{ plural(planes().length, 'plan', 'planes') }} en el catálogo</span>
+  <button class="boton-oro" type="button" (click)="editando.set(null)"><span class="icono">add</span>Nuevo plan</button>
+</div>
+
+@for (grupo of grupos(); track grupo.titulo) {
+  <div class="grupo">
+    <div class="encabezado"><span class="titulo">{{ grupo.titulo }}</span><span class="tenue">{{ grupo.detalle }}</span></div>
+    <div class="tarjetas">
+      @for (plan of grupo.planes; track plan.id) {
+        <div class="plan">
+          <div class="arriba">
+            <div class="titulo nombre">{{ plan.nombre }}</div>
+            <button class="boton-icono" type="button" title="Editar" (click)="editando.set(plan)"><span class="icono">edit</span></button>
+          </div>
+          <div class="precio"><span class="titulo texto-oro">{{ soles(plan.precio) }}</span><span class="tenue">{{ soles(plan.precioPorClase) }} por clase</span></div>
+          <div class="datos">
+            <span><span class="icono oro">fitness_center</span>{{ plan.clases }} clases</span>
+            <span><span class="icono oro">event</span>{{ vigencia(plan) }}</span>
+          </div>
+          <div class="uso">{{ plural(plan.atletasConPlan, 'atleta') }} con este plan</div>
+        </div>
+      } @empty {
+        @if (!cargando()) { <div class="vacio">Aún no hay planes de este tipo.</div> }
+      }
+    </div>
+  </div>
+}
+
+@if (editando() !== undefined) {
+  <app-formulario-plan [plan]="editando() ?? null" (cerrar)="editando.set(undefined)" (guardado)="alGuardar()" />
+}

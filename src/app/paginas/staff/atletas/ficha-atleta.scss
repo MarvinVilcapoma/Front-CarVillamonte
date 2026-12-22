@@ -1,0 +1,66 @@
+.nombre { font-size: 18px; font-weight: 700; }
+.tenue { font-size: 13px; }
+.pequeno { font-size: 12px; }
+
+/* Planes vigentes y clases disponibles. */
+.planes { display: flex; flex-direction: column; gap: 8px; }
+.plan {
+  display: grid; grid-template-columns: 1fr auto; column-gap: 12px; align-items: center;
+  padding: 12px 14px; border-radius: 12px; background: var(--campo); border: 1px solid #232323; font-size: 14px; color: var(--texto-2);
+  .tenue { grid-column: 1; font-size: 12px; }
+  .disponibles { grid-column: 2; grid-row: 1 / span 2; font-size: 28px; color: var(--oro); &.agotado { color: var(--error); } }
+}
+
+/* Tira de días, como en Gestión de clases. */
+.dias { display: grid; grid-template-columns: 32px repeat(7, minmax(0, 1fr)) 32px; gap: 4px; align-items: center; }
+.dias .boton-icono { width: 32px; height: 52px; }
+.dia {
+  height: 52px; padding: 0; border-radius: 10px; border: 1px solid #232323; background: #121212; color: var(--texto-2); font-weight: 700;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  .nombre-dia { font-size: 11px; }
+  .numero-dia { font-family: 'Bebas Neue', 'Barlow Condensed', sans-serif; font-size: 20px; line-height: 1; }
+  &.activo { background: var(--oro-suave); color: var(--oro); border-color: var(--oro-borde); }
+  &.hoy:not(.activo) { border-color: var(--oro-borde); color: var(--oro); }
+  &:disabled { opacity: .35; }
+}
+.titulo-dia { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; .titulo { font-size: 22px; margin-right: auto; } }
+
+/* Turnos del día y reservas: hora a la izquierda, coach al medio, acción a la derecha. */
+.turnos, .lista { display: flex; flex-direction: column; gap: 6px; }
+.turno, .reserva {
+  display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--borde); background: #121212;
+  .medio { flex: 1; min-width: 0; }
+  .coach { font-size: 14px; color: var(--texto); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .accion { height: 38px; min-width: 104px; padding: 0 12px; font-size: 13px; flex: none; }
+}
+.turno .hora { font-size: 22px; width: 58px; flex: none; }
+.turno .cupos { font-size: 12px; }
+.turno.reservado { border-color: var(--oro-borde); background: var(--oro-suave); }
+.turno.pasado { opacity: .55; }
+.reserva .cuando { width: 64px; flex: none; display: flex; flex-direction: column; font-size: 12px; color: var(--tenue); .titulo { font-size: 18px; color: var(--texto); } }
+.reserva.cancelada { opacity: .6; }
+.alto { height: 200px; }
+.desde { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 13px; color: var(--oro); .icono { font-size: 17px; } }
+.plan-historial {
+  display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--borde); background: #121212;
+  .cabeza-plan { display: flex; align-items: center; gap: 8px; strong { color: var(--texto); font-size: 15px; } .insignia { margin-left: auto; } }
+  .tenue { font-size: 12px; }
+  &.inactivo { opacity: .65; }
+}
+.cargar-mas { align-self: center; margin-top: 6px; flex: none; }
+
+/* Cuántas reservas próximas hay: una pastilla junto al nombre de la pestaña, sin partirla en dos líneas. */
+.segmentos button { white-space: nowrap; }
+.cuenta {
+  display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; margin-left: 4px; border-radius: 9px;
+  background: #2a2a2a; color: var(--texto); font-size: 11px; line-height: 1;
+}
+.activo .cuenta { background: rgba(0, 0, 0, .25); color: inherit; }
+
+/* En celulares angostos el botón cede espacio para que se lea el coach. */
+@media (max-width: 420px) {
+  .turno, .reserva { gap: 10px; padding: 10px; .accion { min-width: 84px; padding: 0 10px; } }
+  .turno .hora { font-size: 20px; width: 48px; }
+  /* Sin mouse no hay título que mostrar: el coach usa hasta dos renglones en vez de cortarse. */
+  .turno .coach, .reserva .coach { white-space: normal; text-overflow: clip; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; line-height: 1.25; }
+}

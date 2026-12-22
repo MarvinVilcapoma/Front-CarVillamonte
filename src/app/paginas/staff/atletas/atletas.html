@@ -1,0 +1,64 @@
+<div class="contenedor">
+  <app-habilitar-atleta class="izquierda" [planes]="planes()" (habilitado)="alHabilitar()" (verAtleta)="abrirAtleta($event)" />
+
+  <section class="tarjeta lista">
+    <div class="cabecera">
+      <h2 class="titulo">Lista de atletas</h2>
+      @if (resumen(); as r) {
+        <span class="tenue">{{ r.total }} en la lista · {{ r.conCuenta }} con cuenta · {{ r.pendientes }} pendientes</span>
+      }
+    </div>
+    <div class="filtros">
+      @for (f of filtros; track f.valor) {
+        <button type="button" class="pildora" [class.activo]="filtro() === f.valor" (click)="elegirFiltro(f.valor)">{{ f.texto }}</button>
+      }
+      <div class="segmentos estado">
+        <button type="button" [class.activo]="estado() === 'Activos'" (click)="elegirEstado('Activos')">Habilitados</button>
+        <button type="button" [class.activo]="estado() === 'Inactivos'" (click)="elegirEstado('Inactivos')">Quitados</button>
+      </div>
+      <div class="buscador">
+        <span class="icono">search</span>
+        <input class="campo" [ngModel]="busqueda()" (ngModelChange)="alBuscar($event)" placeholder="Buscar por nombre o documento">
+      </div>
+    </div>
+
+    @if (total() !== null) {
+      <div class="conteo tenue">Mostrando {{ atletas().length }} de {{ total() }}</div>
+    }
+    <div class="filas lista-desplazable">
+      @for (a of atletas(); track a.id) {
+        <div class="fila">
+          <div class="avatar" [class.oro]="a.tieneCuenta">{{ a.iniciales }}</div>
+          <div class="datos">
+            <div class="nombre" [title]="a.nombre">{{ a.nombre }}</div>
+            <div class="detalle" [title]="'Doc. ' + a.documento + ' · ' + textoPlan(a)">Doc. {{ a.documento }} · <span [style.color]="colorPlan(a)">{{ textoPlan(a) }}</span></div>
+          </div>
+          @if (a.activo) {
+            <span class="insignia" [class.oro-suave]="a.tieneCuenta">{{ a.tieneCuenta ? 'Cuenta activa' : 'Pendiente' }}</span>
+            <button class="boton-icono" type="button" title="Ficha: reservas y planes" (click)="ficha.set(a)"><span class="icono">event_available</span></button>
+            <button class="boton-icono" type="button" title="Membresía" (click)="abierto.set(a)"><span class="icono">card_membership</span></button>
+          } @else {
+            <span class="insignia apagada">Quitado</span>
+            <button class="boton-icono" type="button" title="Ficha: planes e historial" (click)="ficha.set(a)"><span class="icono">history</span></button>
+            <button class="boton-linea-oro habilitar" type="button" [disabled]="habilitando() === a.id" (click)="volverAHabilitar(a)">
+              <span class="icono">person_add</span>Habilitar
+            </button>
+          }
+        </div>
+      } @empty {
+        @if (!cargando()) { <div class="vacio">No hay atletas que coincidan.</div> }
+      }
+      @if (siguiente()) {
+        <div appFinDeLista [activo]="!cargando()" (alcanzado)="cargarMas()"></div>
+        <button class="boton cargar-mas" type="button" [disabled]="cargando()" (click)="cargarMas()">{{ cargando() ? 'Cargando…' : 'Cargar más' }}</button>
+      }
+    </div>
+  </section>
+</div>
+
+@if (abierto(); as atleta) {
+  <app-membresia-atleta [atleta]="atleta" [planes]="planes()" (cerrar)="abierto.set(null)" (cambiado)="alCambiarMembresia()" />
+}
+@if (ficha(); as atleta) {
+  <app-ficha-atleta [atleta]="atleta" (cerrar)="ficha.set(null)" (cambiado)="alCambiarReservas()" />
+}

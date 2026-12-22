@@ -1,0 +1,148 @@
+<div class="app" [class.en-panel]="pantalla.menuEnPanel()" [class.mini]="mini() && !pantalla.menuEnPanel()">
+
+  <!-- Escritorio y laptop (≥ 1024 px): menú lateral fijo que se contrae a íconos con ☰. -->
+  @if (!pantalla.menuEnPanel()) {
+    <aside class="lateral" aria-label="Menú lateral">
+      <div class="marca">
+        <app-logo [tamano]="mini() ? 40 : 44" />
+        @if (!mini()) { <ng-container *ngTemplateOutlet="marca" /> }
+      </div>
+      <ng-container *ngTemplateOutlet="navegacion; context: { contraido: mini() }" />
+      <ng-container *ngTemplateOutlet="pie; context: { contraido: mini() }" />
+    </aside>
+  }
+
+  <!-- Tablet y celular: el mismo menú en un panel que se abre con ☰ sobre el contenido. -->
+  @if (pantalla.menuEnPanel() && menuAbierto()) {
+   <div class="capa-panel">
+      <aside class="panel" role="dialog" aria-modal="true" aria-label="Menú">
+        <div class="cabeza-panel">
+          <div class="marca">
+            <app-logo [tamano]="36" />
+            <ng-container *ngTemplateOutlet="marca" />
+          </div>
+          <button class="boton-icono" type="button" aria-label="Cerrar menú" title="Cerrar menú" (click)="cerrarMenu()"><span class="icono">close</span></button>
+        </div>
+        <ng-container *ngTemplateOutlet="navegacion; context: { contraido: false }" />
+        <ng-container *ngTemplateOutlet="pie; context: { contraido: false }" />
+      </aside>
+      <button class="fondo-panel" type="button" aria-label="Cerrar menú" (click)="cerrarMenu()"></button>
+    </div>
+  }
+
+  <div class="principal">
+    <!-- Barra superior: una sola fila en todos los tamaños. -->
+    <header class="cabecera">
+      <button class="boton-icono menu" type="button"
+        [attr.aria-label]="pantalla.menuEnPanel() ? 'Abrir menú' : (mini() ? 'Expandir menú' : 'Contraer menú')"
+        [attr.title]="pantalla.menuEnPanel() ? 'Menú' : (mini() ? 'Expandir menú' : 'Contraer menú')"
+        [attr.aria-expanded]="pantalla.menuEnPanel() ? menuAbierto() : !mini()"
+        (click)="pulsarMenu()">
+        <span class="icono">menu</span>
+      </button>
+
+      @if (pantalla.menuEnPanel()) {
+        <div class="marca-barra">
+          <app-logo [tamano]="32" />
+          <span class="titulo">CAR VILLAMONTE</span>
+        </div>
+      } @else {
+        <div class="titulos">
+          <h1 class="titulo">{{ encabezado().titulo }}</h1>
+          <div class="tenue subtitulo">{{ encabezado().subtitulo }}</div>
+        </div>
+      }
+
+      <div class="derecha">
+        <span class="conexion" [class]="tiempoReal.estado()" [title]="'Tiempo real: ' + tiempoReal.estado()"></span>
+        @if (pantalla.menuEnPanel()) {
+          <a class="avatar oro" routerLink="/mi-cuenta" [title]="'Mi cuenta · ' + sesion.usuario()?.nombre" aria-label="Mi cuenta">{{ sesion.usuario()?.iniciales }}</a>
+        } @else {
+          <span class="tenue fecha">{{ reloj.fechaDeHoy() }}</span>
+          <span class="hora titulo">{{ reloj.hora() }}</span>
+        }
+      </div>
+    </header>
+
+    <main class="contenido">
+      @if (pantalla.menuEnPanel()) {
+        <div>
+          <h1 class="titulo">{{ encabezado().titulo }}</h1>
+          <div class="tenue subtitulo">{{ encabezado().subtitulo }}</div>
+        </div>
+      }
+      @if (sesion.esAtleta()) { <app-aviso-plan /> }
+      <router-outlet />
+    </main>
+
+    <!-- Celular: accesos principales abajo, al alcance del pulgar. -->
+    @if (pantalla.compacta()) {
+      <nav class="navegacion-inferior" aria-label="Navegación principal">
+        @for (enlace of enlacesInferiores(); track enlace.ruta) {
+          <a [routerLink]="enlace.ruta" routerLinkActive="activo">
+            <span class="icono">{{ enlace.icono }}</span><span>{{ enlace.corto }}</span>
+          </a>
+        }
+        <button type="button" [class.activo]="menuAbierto()" (click)="menuAbierto.set(true)">
+          <span class="icono">menu</span><span>Más</span>
+        </button>
+      </nav>
+    }
+  </div>
+</div>
+
+<ng-template #marca>
+  <div class="texto-marca">
+    <span class="titulo nombre-marca">CAR VILLAMONTE</span>
+    <span class="lema">ALTO RENDIMIENTO</span>
+  </div>
+</ng-template>
+
+<ng-template #navegacion let-contraido="contraido">
+  <nav class="enlaces" [class.contraido]="contraido" aria-label="Secciones">
+    @for (grupo of grupos(); track grupo.nombre) {
+      <div class="grupo">
+        @if (contraido) {
+          <span class="separador" aria-hidden="true"></span>
+        } @else {
+          <span class="rotulo nombre-grupo">{{ grupo.nombre }}</span>
+        }
+        @for (enlace of grupo.enlaces; track enlace.ruta) {
+          <a [routerLink]="enlace.ruta" routerLinkActive="activo" #activo="routerLinkActive"
+            [attr.aria-current]="activo.isActive ? 'page' : null"
+            [attr.title]="contraido ? enlace.texto : null" [attr.aria-label]="contraido ? enlace.texto : null">
+            <span class="icono">{{ enlace.icono }}</span>
+            @if (!contraido) { <span>{{ enlace.texto }}</span> }
+          </a>
+        }
+      </div>
+    }
+  </nav>
+</ng-template>
+
+<ng-template #pie let-contraido="contraido">
+  <div class="pie" [class.contraido]="contraido">
+    @if (sesion.esStaff()) {
+      <a class="boton-linea-oro tv" routerLink="/tv" target="_blank" title="Abrir modo TV">
+        <span class="icono">tv</span>
+        @if (!contraido) { <span>Abrir modo TV</span> }
+      </a>
+    }
+    <div class="quien">
+      <!-- Mi cuenta se abre desde aquí: no está en el menú. -->
+      <a class="perfil" routerLink="/mi-cuenta" routerLinkActive="activo" #cuenta="routerLinkActive"
+        [attr.aria-current]="cuenta.isActive ? 'page' : null" [title]="'Mi cuenta · ' + sesion.usuario()?.nombre + ' · ' + rolVisible()">
+        <span class="avatar oro">{{ sesion.usuario()?.iniciales }}</span>
+        @if (!contraido) {
+          <span class="datos">
+            <span class="nombre">{{ sesion.usuario()?.nombre }}</span>
+            <span class="rol">{{ rolVisible() }}</span>
+          </span>
+        }
+      </a>
+      <button class="salir" type="button" aria-label="Cerrar sesión" title="Cerrar sesión" (click)="salir()">
+        <span class="icono">logout</span>
+      </button>
+    </div>
+  </div>
+</ng-template>

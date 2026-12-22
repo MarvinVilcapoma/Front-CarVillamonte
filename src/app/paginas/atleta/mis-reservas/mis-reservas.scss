@@ -1,0 +1,42 @@
+:host { display: contents; }
+.planes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 12px; }
+.columnas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 20px; align-items: start; }
+.tarjeta { display: flex; flex-direction: column; gap: 14px; }
+.cabecera { display: flex; align-items: baseline; justify-content: space-between; font-size: 14px; }
+h2 { font-size: 30px; }
+.proxima {
+  display: flex; align-items: center; gap: 14px; padding: 12px; border-radius: 14px; background: var(--tarjeta-2); border: 1px solid #222;
+  .datos { flex: 1; min-width: 0; font-size: 14px; }
+  .linea { display: flex; align-items: center; flex-wrap: wrap; gap: 0 10px; strong { font-size: 18px; white-space: nowrap; } }
+  .cuando { font-size: 12px; font-weight: 700; }
+}
+/* Celular: "Cancelar" baja a su propia línea para que la reserva se lea completa. */
+@media (max-width: 480px) {
+  .proxima { flex-wrap: wrap; .boton { width: 100%; height: 40px; } }
+}
+.fecha {
+  width: 64px; height: 64px; flex: none; border-radius: 12px; background: var(--fondo); border: 1px solid rgba(242, 210, 122, 0.4);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  .titulo { font-size: 30px; line-height: .9; color: var(--oro); }
+  span:last-child { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 12px; letter-spacing: 1.5px; color: #9a9a9a; }
+}
+.historial { gap: 10px; }
+.filtros-historial {
+  display: flex; flex-direction: column; gap: 8px;
+  .fechas { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; .campo { height: 40px; font-size: 14px; } }
+  .pildoras { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; .pildora { height: 30px; padding: 0 12px; font-size: 12px; } }
+  .boton-texto { font-size: 13px; margin-left: 4px; }
+}
+.lista-proximas { display: flex; flex-direction: column; gap: 10px; max-height: min(560px, calc(100dvh - 330px)); }
+.pasada {
+  display: flex; align-items: center; gap: 14px; padding: 12px 0; border-bottom: 1px solid #1c1c1c;
+  .cuando-pasada { width: 86px; flex: none; font-size: 13px; }
+  .datos { flex: 1; min-width: 0; font-size: 13px; }
+  .nombre { font-size: 15px; font-weight: 600; }
+}
+.lista-historial { display: flex; flex-direction: column; }
+.cargar-mas { align-self: center; margin-top: 10px; }
+.vacio a { margin-top: 6px; text-decoration: none; }
+
+/* Descripción opcional de la clase. */
+.descripcion { font-size: 12px; color: var(--oro); opacity: .85; margin-top: 2px; }

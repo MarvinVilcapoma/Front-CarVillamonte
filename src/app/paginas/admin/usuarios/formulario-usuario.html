@@ -1,0 +1,82 @@
+<app-panel-lateral [titulo]="esNuevo() ? 'Nuevo usuario' : 'Editar usuario'" [subtitulo]="esNuevo() ? 'Crea la cuenta y elige sus roles' : usuario()!.nombre" [ancho]="480" (cerrar)="cerrar.emit()">
+  <section class="seccion">
+    <div class="rotulo">Roles</div>
+    <div class="roles">
+      @for (r of infoRoles; track r.rol) {
+        <button type="button" class="rol" [class.activo]="tieneRol(r.rol)" [disabled]="rolBloqueado(r.rol)" [title]="motivoRolBloqueado(r.rol)" (click)="alternarRol(r.rol)">
+          <span class="icono">{{ r.icono }}</span>
+          <span class="texto"><strong>{{ r.nombre }}</strong><span>{{ r.detalle }}</span></span>
+          <span class="icono marca">{{ tieneRol(r.rol) ? 'check_circle' : 'radio_button_unchecked' }}</span>
+        </button>
+      }
+    </div>
+    @if (esYoMismo()) { <div class="nota">No puedes quitarte tu propio rol de administrador ni desactivarte.</div> }
+  </section>
+
+  <section class="seccion">
+    <div class="rotulo">Datos</div>
+    @if (esPantalla()) {
+      <label class="etiqueta">Usuario del televisor<input class="campo" name="login" [(ngModel)]="login" placeholder="Ej.: tv-sala" autocomplete="off"></label>
+      @if (envio.campo('login'); as error) { <div class="error-texto">{{ error }}</div> }
+    } @else {
+      <div class="fila-campos">
+        <label class="etiqueta">Tipo
+          <select class="campo" name="tipo" [(ngModel)]="tipoDocumento">
+            @for (t of tiposDocumento; track t) { <option [value]="t">{{ nombresDocumento[t] }}</option> }
+          </select>
+        </label>
+        <label class="etiqueta">Documento
+          <input class="campo" name="documento" [ngModel]="documento" (ngModelChange)="alCambiarDocumento($event)"
+            [placeholder]="tipoDocumento === 'Dni' ? '8 dígitos' : 'Número'" inputmode="text" autocomplete="off">
+        </label>
+      </div>
+      @if (cambiaDocumento()) { <div class="nota">Desde que guardes, {{ nombre.split(' ')[0] || 'la persona' }} ingresará con el documento nuevo.</div> }
+      @if (envio.campo('documento'); as error) { <div class="error-texto">{{ error }}</div> }
+    }
+    <label class="etiqueta">Nombre completo
+      <input class="campo" name="nombre" [(ngModel)]="nombre" [disabled]="nombreBloqueado()" [title]="nombreBloqueado() ? 'Viene de RENIEC: se guarda tal cual' : ''" [placeholder]="consultando() ? 'Buscando en RENIEC…' : 'Nombres y apellidos'">
+    </label>
+    @if (nombreBloqueado()) { <div class="nota">El nombre viene de la consulta del DNI y no se puede cambiar.</div> }
+    @else if (!esNuevo() && usuario()!.nombreConsultado) { <div class="nota">Nombre de la consulta del DNI. Como administrador puedes corregirlo; si lo cambias, deja de figurar como consultado.</div> }
+    @if (envio.campo('nombre'); as error) { <div class="error-texto">{{ error }}</div> }
+    <div class="fila-campos">
+      <label class="etiqueta">Celular<input class="campo" name="celular" [(ngModel)]="celular" inputmode="numeric" placeholder="Opcional"></label>
+      <label class="etiqueta">Correo<input class="campo" name="correo" type="email" [(ngModel)]="correo" placeholder="Opcional"></label>
+    </div>
+    @if (envio.campo('correo'); as error) { <div class="error-texto">{{ error }}</div> }
+    @if (pideClave()) {
+      <label class="etiqueta">Contraseña<input class="campo" name="clave" type="password" [(ngModel)]="clave" placeholder="Mínimo 6 caracteres" autocomplete="new-password"></label>
+      @if (envio.campo('clave'); as error) { <div class="error-texto">{{ error }}</div> }
+    } @else if (esNuevo() && roles().length) {
+      <div class="nota">Sin contraseña: la persona la crea en “Crear cuenta” con su correo. Si no tiene correo, se la pones luego al editarlo o desde Atletas.</div>
+    }
+  </section>
+
+  @if (!esNuevo()) {
+    <section class="seccion">
+      <div class="rotulo">Contraseña</div>
+      <div class="linea-clave">
+        <input class="campo" name="claveNueva" type="password" [(ngModel)]="claveNueva" placeholder="Nueva contraseña" autocomplete="new-password">
+        <button class="boton" type="button" [disabled]="envioClave.ocupado()" (click)="guardarClave()">{{ envioClave.ocupado() ? 'Cambiando…' : 'Cambiar' }}</button>
+      </div>
+      @if (envioClave.mensaje()) { <div class="error-texto">{{ envioClave.mensaje() }}</div> }
+      <div class="nota">Al cambiarla se cierran sus sesiones abiertas, incluido el televisor.</div>
+    </section>
+  }
+
+  @if (envio.general()) { <div class="error-texto">{{ envio.general() }}</div> }
+
+  <div pie>
+    <button class="boton-oro boton-ancho" type="button" [disabled]="envio.ocupado()" (click)="guardar()">{{ envio.ocupado() ? 'Guardando…' : esNuevo() ? 'Crear usuario' : 'Guardar cambios' }}</button>
+    @if (!esNuevo() && !esYoMismo()) {
+      <button type="button" class="boton-ancho" [class]="usuario()!.activo ? 'boton-peligro' : 'boton-linea-oro'" [disabled]="envio.ocupado()" (click)="cambiarEstado()">
+        {{ usuario()!.activo ? 'Desactivar usuario' : 'Activar usuario' }}
+      </button>
+    }
+  </div>
+</app-panel-lateral>
+
+@if (preguntaClases(); as pregunta) {
+  <app-destino-clases [nombre]="usuario()!.nombre" [resumen]="pregunta.resumen" [accion]="pregunta.accion"
+    (elegir)="pregunta.responder($event)" (volver)="pregunta.responder(null)" />
+}

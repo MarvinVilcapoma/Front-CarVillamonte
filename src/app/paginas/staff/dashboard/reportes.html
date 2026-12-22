@@ -1,0 +1,154 @@
+<section class="tarjeta filtros-reporte">
+  <div class="fila-filtros">
+    <div class="atajos">
+      @for (a of atajos; track a) {
+        <button type="button" class="pildora" [class.activo]="atajo() === a" (click)="elegirAtajo(a)">{{ a }}</button>
+      }
+    </div>
+    <div class="fechas">
+      <label class="etiqueta">Desde<input class="campo" type="date" [ngModel]="desde()" (ngModelChange)="cambiarFecha('desde', $event)" [max]="hasta()"></label>
+      <label class="etiqueta">Hasta<input class="campo" type="date" [ngModel]="hasta()" (ngModelChange)="cambiarFecha('hasta', $event)" [min]="desde()"></label>
+      <button class="boton-linea-oro" type="button" [disabled]="!excelPermitido() || descargando()" (click)="descargarExcel()"
+        [title]="excelPermitido() ? 'Clases y atletas del período en Excel' : 'El Excel acepta hasta 6 meses'">
+        <span class="icono">download</span>{{ descargando() ? 'Descargando…' : 'Excel de clases' }}
+      </button>
+    </div>
+  </div>
+  @if (errorRango()) { <div class="error-texto">{{ errorRango() }}</div> }
+  @else if (!excelPermitido()) { <div class="tenue nota">El Excel de clases acepta hasta 6 meses; acorta el rango para descargarlo.</div> }
+  <div class="segmentos">
+    @for (v of vistas; track v) {
+      <button type="button" [class.activo]="vista() === v" (click)="elegirVista(v)">{{ v }}</button>
+    }
+  </div>
+</section>
+
+@switch (vista()) {
+  @case ('Ocupación') {
+    @if (cargando() && !dias().length) {
+      <div class="indicadores">@for (n of [1, 2, 3, 4]; track n) { <div class="esqueleto alto-indicador"></div> }</div>
+    } @else if (!dias().length) {
+      <div class="vacio"><span class="icono">event_busy</span><strong>Sin clases en este período</strong></div>
+    } @else {
+      <div class="indicadores" [class.recargando]="cargando()">
+        @for (indicador of indicadores(); track indicador.rotulo) {
+          <div class="indicador">
+            <div class="rotulo">{{ indicador.rotulo }}</div>
+            <div class="titulo valor" [class.oro]="indicador.oro">{{ indicador.valor }}</div>
+            <div class="detalle">{{ indicador.detalle }}</div>
+          </div>
+        }
+      </div>
+      <div class="columnas" [class.recargando]="cargando()">
+        <section class="tarjeta grafico">
+          <h2 class="titulo">Reservas vs asistencia por día</h2>
+          <div class="leyenda">
+            <span><i class="muestra"></i>Reservas</span>
+            <span><i class="muestra oro"></i>Asistieron</span>
+            <span><i class="muestra falta"></i>Faltaron</span>
+          </div>
+          <div class="barras">
+            @for (dia of diasCronologicos(); track dia.fecha) {
+              <div class="columna" [title]="fechaCorta(dia.fecha) + ' · ' + dia.reservas + ' reservas · ' + dia.asistentes + ' asistieron · ' + dia.faltas + ' faltaron'">
+                <span class="reservas" [style.height.%]="alto(dia.reservas)"></span>
+                <span class="asistieron" [style.height.%]="alto(dia.asistentes)"></span>
+                <span class="faltaron" [style.height.%]="alto(dia.faltas)"></span>
+              </div>
+            }
+          </div>
+          <div class="eje">
+            @for (dia of diasCronologicos(); track dia.fecha; let i = $index) { <span>{{ etiquetaEje(i, dia) }}</span> }
+          </div>
+        </section>
+
+        <section class="tabla">
+          <div class="fila-tabla encabezado rotulo"><span>Día</span><span>Clases</span><span>Reservas</span><span>Asistieron</span><span>Faltaron</span><span>Asist.</span></div>
+          <div class="cuerpo-tabla lista-desplazable">
+            @for (dia of dias(); track dia.fecha) {
+              <div class="fila-tabla">
+                <span class="dia">{{ fechaCorta(dia.fecha) }}</span>
+                <span>{{ dia.turnos }}</span>
+                <span>{{ dia.reservas }}<small class="tenue">/{{ dia.cupos }}</small></span>
+                <span class="oro">{{ dia.asistentes }}</span>
+                <span [class.falta]="dia.faltas > 0">{{ dia.faltas }}</span>
+                <span>{{ dia.porcentajeAsistencia }}%</span>
+              </div>
+            }
+          </div>
+        </section>
+      </div>
+    }
+  }
+
+  @case ('Atletas') {
+    <section class="tarjeta lista">
+      <div class="fila-filtros">
+        <div class="buscador">
+          <span class="icono">search</span>
+          <input class="campo" [ngModel]="busqueda()" (ngModelChange)="alBuscar($event)" placeholder="Buscar por nombre o documento">
+        </div>
+        <button type="button" class="pildora" [class.activo]="soloConFaltas()" (click)="alternarConFaltas()">Solo con faltas</button>
+      </div>
+      <div class="conteo tenue">Mostrando {{ atletas().length }} de {{ total() ?? '…' }} atletas con reservas en el período</div>
+      <div class="filas lista-desplazable">
+        @for (a of atletas(); track a.atletaId) {
+          <div class="fila">
+            <div class="datos">
+              <div class="nombre">{{ a.nombre }}</div>
+              <div class="tenue">{{ a.documento ? 'Doc. ' + a.documento : '' }}</div>
+            </div>
+            <div class="cifras">
+              <span><strong>{{ a.reservas }}</strong> reservas</span>
+              <span class="oro"><strong>{{ a.asistencias }}</strong> asistió</span>
+              <span [class.falta]="a.faltas > 0"><strong>{{ a.faltas }}</strong> faltó</span>
+              <span class="insignia" [class.oro-suave]="a.porcentajeAsistencia >= 80" [class.alerta]="a.porcentajeAsistencia < 50 && a.faltas > 0">{{ a.porcentajeAsistencia }}%</span>
+            </div>
+            <button class="boton-icono" type="button" [disabled]="descargando()" (click)="descargarAtleta(a)" title="Excel de sus clases en el período" aria-label="Descargar Excel del atleta">
+              <span class="icono">download</span>
+            </button>
+          </div>
+        } @empty {
+          @if (!cargando()) { <div class="vacio">Ningún atleta con reservas en este período.</div> }
+        }
+        @if (siguiente()) {
+          <div appFinDeLista [activo]="!cargando()" (alcanzado)="cargarMas()"></div>
+          <button class="boton cargar-mas" type="button" [disabled]="cargando()" (click)="cargarMas()">{{ cargando() ? 'Cargando…' : 'Cargar más' }}</button>
+        }
+      </div>
+    </section>
+  }
+
+  @case ('Planes por vencer') {
+    <section class="tarjeta lista">
+      <div class="fila-filtros">
+        <div class="buscador">
+          <span class="icono">search</span>
+          <input class="campo" [ngModel]="busqueda()" (ngModelChange)="alBuscar($event)" placeholder="Buscar por nombre o documento">
+        </div>
+        <button type="button" class="pildora" [class.activo]="soloSinRenovar()" (click)="alternarSinRenovar()">Solo sin renovar</button>
+      </div>
+      <div class="conteo tenue">Mostrando {{ planes().length }} de {{ total() ?? '…' }} planes que vencen en el período</div>
+      <div class="filas lista-desplazable">
+        @for (p of planes(); track p.plan.id) {
+          <div class="fila">
+            <div class="datos">
+              <div class="nombre">{{ p.nombre }}</div>
+              <div class="tenue">{{ p.plan.nombrePlan }} · {{ soles(p.plan.precio) }}{{ p.celular ? ' · Cel. ' + p.celular : '' }}</div>
+            </div>
+            <div class="cifras">
+              <span>Vence <strong>{{ fechaCorta(p.plan.fechaFin) }}</strong></span>
+              <span>{{ p.plan.disponibles }} clases sin usar</span>
+              <span class="insignia" [class.oro-suave]="p.yaRenovo" [class.alerta]="!p.yaRenovo">{{ p.yaRenovo ? 'Ya renovó' : 'Sin renovar' }}</span>
+            </div>
+          </div>
+        } @empty {
+          @if (!cargando()) { <div class="vacio">Ningún plan vence en este período.</div> }
+        }
+        @if (siguiente()) {
+          <div appFinDeLista [activo]="!cargando()" (alcanzado)="cargarMas()"></div>
+          <button class="boton cargar-mas" type="button" [disabled]="cargando()" (click)="cargarMas()">{{ cargando() ? 'Cargando…' : 'Cargar más' }}</button>
+        }
+      </div>
+    </section>
+  }
+}

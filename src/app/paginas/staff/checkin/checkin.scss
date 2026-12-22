@@ -1,0 +1,50 @@
+:host { display: contents; }
+.alto { height: 400px; }
+.rejilla { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 16px; align-items: start; }
+.rejilla.compacta { grid-template-columns: minmax(0, 1fr); }
+
+.turnos {
+  padding: 12px; border-radius: 18px; background: var(--tarjeta); border: 1px solid var(--borde);
+  display: flex; flex-direction: column; gap: 6px; max-height: calc(100vh - 180px); overflow-y: auto;
+  > .rotulo { padding: 8px 10px; }
+}
+.turno {
+  display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; border: 1px solid transparent;
+  background: transparent; text-align: left;
+  &.activo { background: rgba(201, 162, 39, 0.1); border-color: var(--oro-borde); }
+  .hora { font-size: 22px; width: 52px; }
+  .medio { flex: 1; min-width: 0; display: flex; flex-direction: column; strong { font-size: 15px; } .tenue { font-size: 12px; } }
+}
+
+.elegir { display: flex; flex-direction: column; gap: 8px; }
+.linea { display: flex; align-items: center; justify-content: space-between; }
+.chico { height: 30px; padding: 0 12px; border-radius: 999px; font-size: 12px; }
+.tira { display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px; padding: 2px 16px 6px; scrollbar-width: none; }
+.chip-turno {
+  flex: none; width: 92px; height: 84px; border-radius: 14px; border: 1px solid #232323; background: #131313; padding: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  .titulo { font-size: 26px; }
+  .estado { font-size: 11px; font-weight: 700; letter-spacing: .5px; }
+  .cuenta { font-size: 12px; font-weight: 600; opacity: .8; }
+  &.en-curso { background: var(--oro-suave); color: var(--oro); border-color: var(--oro-borde); }
+  &.terminado { opacity: .55; }
+  &.activo { background: var(--degradado-oro); color: #0a0a0a; border: none; opacity: 1; }
+}
+
+.detalle { display: flex; flex-direction: column; gap: 16px; min-height: 0; }
+.cabecera { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; h2 { font-size: 36px; } .tenue { font-size: 13px; margin-top: 3px; } }
+.presentes { text-align: right; .titulo { font-size: 42px; } .tenue { font-size: 12px; } }
+.acciones { display: flex; gap: 10px; flex-wrap: wrap; }
+.atletas { display: flex; flex-direction: column; }
+.atleta {
+  display: flex; align-items: center; gap: 14px; padding: 10px 0; border-bottom: 1px solid #1a1a1a;
+  .nombre { flex: 1; min-width: 0; font-size: 15px; font-weight: 600; div:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .tenue { font-size: 12px; font-weight: 400; } }
+  .insignia { width: 104px; justify-content: center; }
+  .marcar { width: 170px; height: 38px; }
+}
+.compacta .atleta .marcar { width: auto; height: 44px; padding: 0 14px; }
+.sin-reserva { margin-top: 14px; }
+.vacio { margin-top: 8px; }
+
+/* Descripción opcional de la clase. */
+.descripcion { font-size: 13px; color: var(--oro); opacity: .85; margin-top: 4px; }

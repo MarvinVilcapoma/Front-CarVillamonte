@@ -1,0 +1,149 @@
+@if (cuenta(); as c) {
+  <section class="tarjeta perfil">
+    <div class="avatar oro grande">{{ sesion.usuario()?.iniciales }}</div>
+    <div class="identidad">
+      <h2 class="titulo">{{ c.nombre }}</h2>
+      <div class="tenue">
+        @if (c.documento) { {{ c.tipoDocumento ? nombresDocumento[c.tipoDocumento] : 'Documento' }} {{ c.documento }} }
+        @else { Usuario {{ c.login }} }
+      </div>
+      <div class="insignias">
+        @for (rol of roles(); track rol.rol) {
+          <span class="insignia oro-suave"><span class="icono">{{ rol.icono }}</span>{{ rol.nombre }}</span>
+        }
+      </div>
+    </div>
+    <ul class="estado">
+      <li [class.bien]="c.correoConfirmado" [class.pendiente]="!c.correoConfirmado">
+        <span class="icono">{{ c.correoConfirmado ? 'mark_email_read' : 'mail' }}</span>
+        <div>
+          <span class="rotulo">Correo</span>
+          <strong [title]="c.correo || ''">{{ c.correo || 'Sin correo' }}</strong>
+          <small>{{ c.correoConfirmado ? 'Confirmado' : c.correo ? 'Falta confirmarlo' : 'Agrégalo para recuperar tu contraseña' }}</small>
+        </div>
+      </li>
+      <li [class.bien]="!!c.celular">
+        <span class="icono">smartphone</span>
+        <div>
+          <span class="rotulo">Celular</span>
+          <strong>{{ c.celular || 'Sin celular' }}</strong>
+          <small>{{ c.celular ? 'Para que recepción te contacte' : 'Opcional' }}</small>
+        </div>
+      </li>
+    </ul>
+  </section>
+
+  @if (sesion.esAtleta()) {
+    <section class="planes">
+      <div class="encabezado">
+        <div class="rotulo">Mis planes</div>
+        <a class="enlace" routerLink="/mis-reservas">Ver mis reservas <span class="icono">arrow_forward</span></a>
+      </div>
+      @if (planes(); as p) {
+        <div class="rejilla-planes">
+          <app-tarjeta-plan [plan]="p.regular" tipo="Regular" [siguientes]="p.siguientes" />
+          <app-tarjeta-plan [plan]="p.finDeSemana" tipo="FinDeSemana" [siguientes]="p.siguientes" />
+        </div>
+      } @else {
+        <div class="rejilla-planes"><div class="esqueleto plan"></div><div class="esqueleto plan"></div></div>
+      }
+    </section>
+  }
+
+  <div class="columnas">
+    <section class="tarjeta seccion">
+      <div class="cabecera">
+        <span class="icono oro">contact_mail</span>
+        <div>
+          <h2 class="titulo">Datos de contacto</h2>
+          <div class="tenue">Tu correo confirmado sirve para recuperar tu contraseña.</div>
+        </div>
+      </div>
+
+      @if (!c.correoConfirmado && c.correo) {
+        <div class="resaltado confirmar">
+          <span class="rotulo oro">Confirma tu correo</span>
+          @if (c.codigo; as enviado) {
+            <span class="texto-claro">Escribe el código que enviamos a <strong>{{ enviado.correo }}</strong>.</span>
+            <div class="fila">
+              <input class="campo codigo" inputmode="numeric" maxlength="6" [(ngModel)]="codigo" placeholder="000000" autocomplete="one-time-code" aria-label="Código">
+              <button class="boton-oro" type="button" [disabled]="envioCodigo.ocupado() || codigo().length < 6" (click)="confirmarCorreo()">Confirmar</button>
+            </div>
+            <app-boton-reenviar [reenviarDesde]="enviado.reenviarDesde" [ocupado]="envioCodigo.ocupado()" (reenviar)="enviarCodigo()" />
+          } @else {
+            <span class="texto-claro">Te enviaremos un código de 6 dígitos a tu correo.</span>
+            <button class="boton-linea-oro" type="button" [disabled]="envioCodigo.ocupado()" (click)="enviarCodigo()">
+              <span class="icono">send</span>Enviarme un código
+            </button>
+          }
+          @if (envioCodigo.mensaje()) { <div class="error-texto">{{ envioCodigo.mensaje() }}</div> }
+        </div>
+      }
+
+      <form class="formulario" (ngSubmit)="guardarDatos()">
+        <label class="etiqueta">Correo electrónico
+          <input class="campo" name="correo" type="email" [(ngModel)]="correo" autocomplete="email" placeholder="tucorreo@ejemplo.com">
+        </label>
+        @if (envioDatos.campo('correo'); as error) { <div class="error-texto">{{ error }}</div> }
+        <label class="etiqueta">Celular (opcional)
+          <input class="campo" name="celular" inputmode="numeric" [ngModel]="celular()" (ngModelChange)="celular.set(digitos($event))" autocomplete="tel" placeholder="9 dígitos">
+        </label>
+        @if (envioDatos.campo('celular'); as error) { <div class="error-texto">{{ error }}</div> }
+        @if (envioDatos.general()) { <div class="error-texto">{{ envioDatos.general() }}</div> }
+        <div class="acciones">
+          <button class="boton-oro" type="submit" [disabled]="envioDatos.ocupado() || !hayCambios()">
+            {{ envioDatos.ocupado() ? 'Guardando…' : 'Guardar datos' }}
+          </button>
+          @if (hayCambios()) { <button class="boton-texto" type="button" (click)="deshacerDatos()">Deshacer</button> }
+        </div>
+      </form>
+    </section>
+
+    <section class="tarjeta seccion">
+      <div class="cabecera">
+        <span class="icono oro">lock</span>
+        <div>
+          <h2 class="titulo">Contraseña y sesiones</h2>
+          <div class="tenue">Al cambiarla se cierra tu sesión en los demás dispositivos.</div>
+        </div>
+      </div>
+
+      <form class="formulario" (ngSubmit)="cambiarClave()">
+        <div class="clave">
+          <input class="campo" name="actual" [type]="tipoClave()" [(ngModel)]="claveActual" placeholder="Contraseña actual" autocomplete="current-password" aria-label="Contraseña actual">
+          <button class="ver" type="button" (click)="verClaves.set(!verClaves())" [attr.aria-label]="verClaves() ? 'Ocultar contraseñas' : 'Mostrar contraseñas'">
+            <span class="icono">{{ verClaves() ? 'visibility_off' : 'visibility' }}</span>
+          </button>
+        </div>
+        <div class="pareja">
+          <input class="campo" name="nueva" [type]="tipoClave()" [(ngModel)]="claveNueva" placeholder="Contraseña nueva" autocomplete="new-password" aria-label="Contraseña nueva">
+          <input class="campo" name="repetida" [type]="tipoClave()" [(ngModel)]="claveRepetida" placeholder="Repítela" autocomplete="new-password" aria-label="Repite la contraseña nueva">
+        </div>
+        <ul class="requisitos">
+          @for (requisito of requisitos(); track requisito.texto) {
+            <li [class.cumple]="requisito.cumple"><span class="icono">{{ requisito.cumple ? 'check_circle' : 'radio_button_unchecked' }}</span>{{ requisito.texto }}</li>
+          }
+        </ul>
+        @if (envioClave.mensaje()) { <div class="error-texto">{{ envioClave.mensaje() }}</div> }
+        <div class="acciones">
+          <button class="boton-oro" type="submit" [disabled]="envioClave.ocupado() || !claveLista()">
+            {{ envioClave.ocupado() ? 'Guardando…' : 'Cambiar contraseña' }}
+          </button>
+        </div>
+      </form>
+
+      <div class="salir">
+        <div>
+          <strong>¿Entraste desde otro equipo?</strong>
+          <div class="tenue">Cierra tu sesión en todos, este incluido.</div>
+        </div>
+        <button class="boton-peligro" type="button" [disabled]="saliendo()" (click)="salirDeTodo()">
+          <span class="icono">logout</span>Cerrar todas
+        </button>
+      </div>
+    </section>
+  </div>
+} @else {
+  <div class="esqueleto perfil-carga"></div>
+  <div class="columnas"><div class="esqueleto alto"></div><div class="esqueleto alto"></div></div>
+}

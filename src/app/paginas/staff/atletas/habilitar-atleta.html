@@ -1,0 +1,73 @@
+<section class="tarjeta">
+  <div>
+    <h2 class="titulo">Habilitar documento</h2>
+    <div class="tenue explicacion">Con DNI, el nombre se completa automáticamente. Con eso el atleta podrá crear su propia cuenta.</div>
+  </div>
+  <form class="buscar" (ngSubmit)="consultar()">
+    <input class="campo documento" name="documento" [ngModel]="documento()" (ngModelChange)="alEscribirDocumento($event)" placeholder="DNI, carné o pasaporte">
+    <button class="boton-linea-oro" type="submit" [disabled]="envio.ocupado() && !consulta()">Buscar</button>
+  </form>
+
+  @if (envio.ocupado() && !consulta()) {
+    <div class="consultando"><div class="esqueleto circulo"></div><div class="tenue">Consultando datos del documento…</div></div>
+  }
+  @if (envio.mensaje()) { <div class="error-texto">{{ envio.mensaje() }}</div> }
+
+  @if (consulta()?.atletaId; as atletaId) {
+    <div class="resaltado ya-esta">
+      <span class="rotulo oro">Ya está en la lista</span>
+      <span><strong>{{ consulta()!.nombre }}</strong> ya es atleta. Puedes ver sus planes y su cuenta.</span>
+      <button class="boton-linea-oro" type="button" (click)="verAtleta.emit(atletaId)"><span class="icono">open_in_new</span>Ver atleta</button>
+    </div>
+  } @else if (consulta(); as c) {
+    <div class="encontrado">
+      @if (c.encontrado) {
+        <div class="persona">
+          <div class="avatar">{{ nombre.slice(0, 1) }}</div>
+          <div><div class="nombre">{{ c.nombre }}</div><div class="tenue">{{ nombresDocumento[c.tipoDocumento] }} {{ c.documento }} · nombre obtenido automáticamente</div></div>
+        </div>
+      } @else {
+        <div class="tenue aviso">No encontramos el nombre de este documento. Escríbelo tal como figura en el documento.</div>
+        <label class="etiqueta">Nombre completo<input class="campo" name="nombre" [(ngModel)]="nombre" placeholder="Nombres y apellidos"></label>
+      }
+      <label class="etiqueta">Tipo de documento
+        <select class="campo" name="tipo" [(ngModel)]="tipoDocumento">
+          @for (tipo of tiposDocumento; track tipo) { <option [value]="tipo">{{ nombresDocumento[tipo] }}</option> }
+        </select>
+      </label>
+      <div class="membresia">
+        <div class="cabecera-planes">
+          <span class="etiqueta-texto">Membresía</span>
+          <button type="button" class="pildora" [class.activo]="!planId()" (click)="planId.set('')">Sin plan por ahora</button>
+        </div>
+        @for (grupo of gruposPlan(); track grupo.tipo) {
+          <div class="grupo" role="radiogroup" [attr.aria-label]="grupo.titulo">
+            <span class="rotulo">{{ grupo.titulo }}</span>
+            <div class="planes">
+              @for (plan of grupo.planes; track plan.id) {
+                <button type="button" class="plan" role="radio" [title]="plan.clases + ' clases en ' + plural(plan.semanas, 'semana')" [attr.aria-checked]="plan.id === planId()" [class.activo]="plan.id === planId()" (click)="planId.set(plan.id)">
+                  <span class="plan-cabeza"><strong>{{ plan.nombre }}</strong><span class="precio">{{ soles(plan.precio) }}</span></span>
+                  <span class="plan-detalle">{{ plan.clases }} clases · {{ plan.semanas }} sem.</span>
+                  <span class="plan-detalle tenue-plan">{{ soles(plan.precioPorClase) }} por clase</span>
+                </button>
+              }
+            </div>
+          </div>
+        } @empty {
+          <div class="tenue aviso">No hay planes activos. Créalos en “Planes y precios”.</div>
+        }
+      </div>
+      @if (planElegido(); as plan) {
+        <div class="vigencia">
+          <label class="etiqueta">Inicio<input class="campo" type="date" name="inicio" [ngModel]="inicio()" (ngModelChange)="inicio.set($event)"></label>
+          <div class="etiqueta">Vence<div class="vence">{{ vence() }}</div></div>
+          <div class="resumen-plan">
+            <span class="icono">event_available</span>
+            <span><strong>{{ plan.nombre }}</strong> · {{ plan.tipo === 'Regular' ? 'de lunes a viernes' : 'sábados, domingos y feriados' }} · unas {{ porSemana(plan) }} clases por semana</span>
+          </div>
+        </div>
+      }
+      <button class="boton-oro boton-ancho" type="button" [disabled]="envio.ocupado()" (click)="habilitar()">{{ envio.ocupado() ? 'Agregando…' : 'Agregar a la lista' }}</button>
+    </div>
+  }
+</section>

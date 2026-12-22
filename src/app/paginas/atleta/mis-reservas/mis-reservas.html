@@ -1,0 +1,90 @@
+@if (planes(); as p) {
+  <div class="planes">
+    <app-tarjeta-plan [plan]="p.regular" tipo="Regular" [siguientes]="p.siguientes" />
+    <app-tarjeta-plan [plan]="p.finDeSemana" tipo="FinDeSemana" [siguientes]="p.siguientes" />
+  </div>
+}
+
+@if (pantalla.compacta()) {
+  <div class="segmentos">
+    <button type="button" [class.activo]="pestana() === 'proximas'" (click)="pestana.set('proximas')">Próximas</button>
+    <button type="button" [class.activo]="pestana() === 'historial'" (click)="pestana.set('historial')">Historial</button>
+  </div>
+}
+
+<div class="columnas">
+  @if (!pantalla.compacta() || pestana() === 'proximas') {
+    <section class="tarjeta">
+      <div class="cabecera"><h2 class="titulo">Próximas</h2><span class="tenue">{{ cantidadProximas() }}</span></div>
+      <div class="lista-desplazable lista-proximas">
+      @for (reserva of proximasVisibles(); track reserva.id) {
+        <div class="proxima">
+          <div class="fecha"><span class="titulo">{{ dia(reserva) }}</span><span>{{ mes(reserva) }}</span></div>
+          <div class="datos">
+            <div class="linea"><strong>Turno {{ horaCorta(reserva.horaInicio) }}</strong><span class="oro cuando">{{ cuando(reserva) }}</span></div>
+            <div class="tenue">{{ horaCorta(reserva.horaInicio) }} – {{ horaCorta(reserva.horaFin) }} · {{ reserva.profesor ?? 'Circuito libre' }}</div>
+            @if (reserva.descripcion) { <div class="descripcion">{{ reserva.descripcion }}</div> }
+          </div>
+          @if (sigueCancelable(reserva)) {
+            <button class="boton" type="button" [disabled]="cancelando() === reserva.id" (click)="cancelar(reserva)">
+              {{ cancelando() === reserva.id ? 'Cancelando…' : 'Cancelar' }}
+            </button>
+          } @else if (reserva.asistio) {
+            <span class="insignia oro-suave">Asistió</span>
+          }
+        </div>
+      } @empty {
+        <div class="vacio">
+          <span class="icono">event_available</span>
+          <strong>No tienes reservas próximas</strong>
+          <span>Revisa el calendario y separa tu cupo.</span>
+          <a class="boton-oro" routerLink="/calendario">Ver calendario</a>
+        </div>
+      }
+      @if (hayMasProximas()) {
+        <div appFinDeLista (alcanzado)="mostrarMasProximas()"></div>
+        <button class="boton cargar-mas" type="button" (click)="mostrarMasProximas()">Ver más</button>
+      }
+      </div>
+    </section>
+  }
+
+  @if (!pantalla.compacta() || pestana() === 'historial') {
+    <section class="tarjeta historial">
+      <div class="cabecera"><h2 class="titulo">Historial</h2><span class="tenue">{{ totalHistorial() === null ? '' : plural(totalHistorial()!, 'clase') }}</span></div>
+      <div class="filtros-historial">
+        <div class="fechas">
+          <label class="etiqueta">Desde<input class="campo" type="date" [ngModel]="desde()" (ngModelChange)="cambiarFecha('desde', $event)" [max]="hasta() || null"></label>
+          <label class="etiqueta">Hasta<input class="campo" type="date" [ngModel]="hasta()" (ngModelChange)="cambiarFecha('hasta', $event)" [min]="desde() || null"></label>
+        </div>
+        <div class="pildoras">
+          @for (f of filtrosAsistencia; track f.valor) {
+            <button type="button" class="pildora" [class.activo]="asistencia() === f.valor" (click)="elegirAsistencia(f.valor)">{{ f.texto }}</button>
+          }
+          @if (hayFiltros()) { <button type="button" class="boton-texto" (click)="limpiarFiltros()">Limpiar</button> }
+        </div>
+        @if (errorFechas()) { <div class="error-texto">{{ errorFechas() }}</div> }
+      </div>
+      <div class="lista-desplazable lista-historial">
+      @for (reserva of historial(); track reserva.id) {
+        <div class="pasada">
+          <div class="cuando-pasada tenue">{{ fechaCorta(reserva.fecha) }}</div>
+          <div class="datos">
+            <div class="nombre">Turno {{ horaCorta(reserva.horaInicio) }}</div>
+            <div class="tenue">{{ horaCorta(reserva.horaInicio) }} · {{ reserva.profesor ?? 'Circuito libre' }}{{ reserva.descripcion ? ' · ' + reserva.descripcion : '' }}</div>
+          </div>
+          <span class="insignia" [class.oro-suave]="reserva.asistio" [class.apagada]="!reserva.asistio">{{ reserva.asistio ? 'Asistió' : 'No asistió' }}</span>
+        </div>
+      } @empty {
+        @if (!cargandoMas()) { <div class="vacio"><span>{{ hayFiltros() ? 'No hay clases con estos filtros.' : 'Aún no tienes clases terminadas.' }}</span></div> }
+      }
+      @if (siguiente()) {
+        <div appFinDeLista [activo]="!cargandoMas()" (alcanzado)="cargarMas()"></div>
+        <button class="boton cargar-mas" type="button" [disabled]="cargandoMas()" (click)="cargarMas()">
+          {{ cargandoMas() ? 'Cargando…' : 'Cargar más' }}
+        </button>
+      }
+      </div>
+    </section>
+  }
+</div>

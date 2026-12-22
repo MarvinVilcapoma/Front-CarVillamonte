@@ -1,0 +1,62 @@
+<section class="tarjeta lista">
+  <div class="cabecera">
+    <div>
+      <h2 class="titulo">Frases del televisor</h2>
+      <div class="tenue">Rotan cada 9 segundos en una esquina del televisor. Los cambios se ven al instante.</div>
+    </div>
+  </div>
+
+  @if (estado() === 'Activos') {
+    <form class="nueva" (ngSubmit)="agregar()">
+      <input class="campo" name="nueva" [ngModel]="nueva()" (ngModelChange)="nueva.set($event)" [maxlength]="largoMaximo" placeholder="Escribe una frase nueva, por ejemplo: Constancia hoy, resultados mañana.">
+      <button class="boton-oro" type="submit" [disabled]="envio.ocupado()"><span class="icono">add</span>Agregar</button>
+    </form>
+    <div class="contador tenue">{{ nueva().length }}/{{ largoMaximo }}</div>
+  }
+  @if (envio.mensaje()) { <div class="error-texto">{{ envio.mensaje() }}</div> }
+
+  <div class="filtros">
+    <div class="segmentos estado">
+      <button type="button" [class.activo]="estado() === 'Activos'" (click)="elegirEstado('Activos')">Activas</button>
+      <button type="button" [class.activo]="estado() === 'Inactivos'" (click)="elegirEstado('Inactivos')">Desactivadas</button>
+    </div>
+    <span class="tenue conteo">{{ resumen() }}</span>
+  </div>
+
+  <div class="filas lista-desplazable">
+    @for (f of visibles(); track f.id) {
+      <div class="fila frase">
+        <span class="icono comillas">format_quote</span>
+        @if (editando() === f.id) {
+          <input class="campo" [(ngModel)]="textoEditado" [maxlength]="largoMaximo" (keydown.enter)="guardar(f)" (keydown.escape)="editando.set(null)" aria-label="Texto de la frase">
+          <div class="acciones">
+            <button class="boton-oro" type="button" [disabled]="envio.ocupado()" (click)="guardar(f)">Guardar</button>
+            <button class="boton" type="button" (click)="editando.set(null)">Volver</button>
+          </div>
+        } @else {
+          <span class="texto-frase">{{ f.texto }}</span>
+          <div class="acciones">
+            @if (f.activa) {
+              <button class="boton-icono" type="button" title="Corregir" (click)="editar(f)"><span class="icono">edit</span></button>
+              <button class="boton-icono peligro" type="button" title="Desactivar" [disabled]="envio.ocupado()" (click)="cambiarEstado(f)"><span class="icono">visibility_off</span></button>
+            } @else {
+              <button class="boton-linea-oro" type="button" [disabled]="envio.ocupado()" (click)="cambiarEstado(f)">Activar</button>
+            }
+          </div>
+        }
+      </div>
+    } @empty {
+      @if (!cargando()) {
+        <div class="vacio">
+          <span class="icono">format_quote</span>
+          <strong>{{ estado() === 'Activos' ? 'No hay frases activas' : 'No hay frases desactivadas' }}</strong>
+          @if (estado() === 'Activos') { <span>El televisor muestra una de respaldo hasta que agregues alguna.</span> }
+        </div>
+      }
+    }
+    @if (hayMas()) {
+      <div appFinDeLista (alcanzado)="mostrarMas()"></div>
+      <button class="boton cargar-mas" type="button" (click)="mostrarMas()">Ver más</button>
+    }
+  </div>
+</section>

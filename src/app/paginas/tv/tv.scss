@@ -1,0 +1,124 @@
+.escenario { position: fixed; inset: 0; background: #050505; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.pantalla { width: 1920px; height: 1080px; flex: none; background: var(--fondo); color: #fff; position: relative; overflow: hidden; transform-origin: center; }
+
+header { position: absolute; inset: 0 0 auto 0; height: 150px; display: flex; align-items: center; justify-content: space-between; padding: 0 64px; border-bottom: 1px solid var(--borde); }
+.marca { display: flex; align-items: center; gap: 28px; user-select: none; }
+.nombre { font-size: 72px; line-height: .9; letter-spacing: 2px; }
+.lema { font-family: 'Barlow Condensed', sans-serif; font-weight: 600; font-size: 26px; letter-spacing: 7px; color: var(--tenue); }
+.reloj { display: flex; align-items: center; gap: 44px; }
+.fecha { text-align: right; display: flex; flex-direction: column; gap: 6px; .dia { font-size: 32px; font-weight: 600; color: #d0d0d0; } .cuenta { font-family: 'Barlow Condensed', sans-serif; font-weight: 600; font-size: 26px; letter-spacing: 4px; color: #7a7a7a; } }
+.hora { display: flex; align-items: baseline; gap: 10px; .titulo:first-child { font-size: 136px; letter-spacing: 2px; } .segundos { font-size: 56px; color: #5e5e5e; width: 56px; } }
+
+.cuerpo { position: absolute; top: 150px; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; gap: 26px; padding: 26px 64px 34px; }
+.cargando { gap: 28px; }
+.fila-esqueleto { flex: 1; display: flex; gap: 24px; .esqueleto { flex: 1; border-radius: 24px; } }
+.pie-esqueleto { height: 200px; border-radius: 20px; }
+
+.descanso { align-items: center; justify-content: center; text-align: center; padding: 0 200px; gap: 28px; }
+.hoy { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 32px; letter-spacing: 8px; color: var(--tenue); }
+.grande { font-size: 180px; line-height: .9; }
+.explicacion { font-size: 36px; color: #a8a8a8; }
+.frase-grande { margin-top: 40px; font-size: 64px; line-height: 1.05; color: var(--oro); max-width: 1300px; }
+
+.destacados { flex: 1; min-height: 0; display: flex; gap: 24px; }
+.destacado {
+  flex: 1; min-width: 0; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 14px; padding: 24px; border-radius: 24px;
+  background: var(--tarjeta); border: 2px solid rgba(242, 210, 122, 0.3);
+  &.en-curso { background: linear-gradient(180deg, rgba(201, 162, 39, 0.1), #111 45%); border-color: #d4af4a; box-shadow: 0 0 0 5px rgba(201, 162, 39, 0.07), 0 0 60px rgba(201, 162, 39, 0.14); }
+  &.finalizada { align-items: center; justify-content: center; gap: 20px; border-color: #262626; }
+}
+.grande-media { font-size: 132px; line-height: .9; }
+.insignia-tv {
+  align-self: flex-start; display: flex; align-items: center; gap: 12px; height: 48px; padding: 0 18px; border-radius: 999px;
+  border: 2px solid rgba(242, 210, 122, 0.6); color: var(--oro);
+  font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 28px; letter-spacing: 3px;
+  &.oro { background: var(--degradado-oro); color: #0a0a0a; border: none; }
+}
+@keyframes pulso { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .3; transform: scale(.6); } }
+.pulso { width: 14px; height: 14px; border-radius: 7px; background: #0a0a0a; animation: pulso 1.2s ease-in-out infinite; }
+.horario { font-size: 72px; line-height: .92; white-space: nowrap; }
+.coach {
+  font-size: 28px; color: #a8a8a8; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  &[data-tamano='largo'] { font-size: 24px; }
+  &[data-tamano='muy-largo'] { font-size: 20px; }
+}
+.ocupacion { display: flex; align-items: center; gap: 16px; .titulo { font-size: 40px; } .barra { flex: 1; } }
+.barra.gruesa { height: 12px; border-radius: 6px; }
+.estado { font-size: 28px; font-weight: 600; color: #c8c8c8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; &.oro { color: var(--oro); } }
+.sin-reservas { flex: 1; border: 2px dashed var(--borde-2); border-radius: 18px; display: flex; align-items: center; justify-content: center; font-size: 28px; color: #7a7a7a; }
+.paginador { display: flex; align-items: center; justify-content: space-between; margin-top: -4px; > span { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 22px; letter-spacing: 3px; color: #7a7a7a; } }
+.puntos {
+  display: flex; align-items: center; gap: 6px;
+  > span:not(.numero) { height: 8px; width: 10px; border-radius: 4px; background: #333; transition: width .4s; &.activo { width: 32px; background: var(--degradado-oro); } }
+  .numero { font-size: 26px; color: #7a7a7a; margin-left: 4px; }
+}
+.atletas { flex: 1; min-height: 0; overflow: hidden; display: grid; gap: 10px; align-content: start; }
+.atleta {
+  height: 52px; display: flex; align-items: center; gap: 10px; padding: 0 12px 0 5px; border-radius: 999px; background: #161616; border: 1px solid #242424; min-width: 0;
+  span { font-size: 28px; font-weight: 600; color: #8c8c8c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* Asistió: la ficha completa toma el dorado del front para verse desde lejos. */
+  &.presente {
+    background: var(--degradado-oro); border-color: transparent; box-shadow: 0 0 24px rgba(201, 162, 39, 0.25);
+    > span { color: #0a0a0a; font-weight: 700; }
+    .avatar { background: #0a0a0a; color: var(--oro); }
+  }
+  .avatar { position: relative; font-size: 19px; }
+  .check { position: absolute; right: -5px; bottom: -5px; width: 21px; height: 21px; border-radius: 50%; background: #0a0a0a; border: 2px solid var(--oro); color: var(--oro); font-size: 12px !important; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+}
+
+.inferior { flex: none; height: 200px; display: grid; grid-template-columns: minmax(0, 1fr) 340px 440px; gap: 24px; }
+.proximos { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.cabecera { display: flex; align-items: center; justify-content: space-between; height: 36px; }
+.rotulo-tv { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 26px; letter-spacing: 5px; color: var(--tenue); }
+.leyenda {
+  display: flex; align-items: center; gap: 28px; font-size: 24px; color: var(--texto-2);
+  > span { display: flex; align-items: center; gap: 10px; }
+  i { width: 20px; height: 20px; border-radius: 50%; background: #2a2a2a; border: 1px solid #3a3a3a; &.oro { background: var(--degradado-oro); border: none; } }
+}
+.sin-mas { flex: 1; border-radius: 18px; border: 1px dashed var(--borde-2); display: flex; align-items: center; justify-content: center; font-size: 28px; color: #7a7a7a; }
+.tarjetas { flex: 1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+.proximo {
+  padding: 14px 18px; border-radius: 18px; background: var(--tarjeta); border: 1px solid #232323; display: flex; flex-direction: column; gap: 4px; min-width: 0;
+  .titulo { font-size: 44px; }
+  .coach-corto {
+    font-size: 28px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    &[data-tamano='largo'] { font-size: 24px; }
+    &[data-tamano='muy-largo'] { font-size: 20px; }
+  }
+}
+.ocupacion-chica { margin-top: auto; display: flex; align-items: center; gap: 10px; font-size: 24px; color: var(--texto-2); .barra { flex: 1; height: 8px; } }
+.asistentes {
+  padding: 20px 26px; border-radius: 22px; background: var(--tarjeta); border: 1px solid #232323; display: flex; flex-direction: column; justify-content: space-between;
+  .rotulo-tv { font-size: 24px; letter-spacing: 4px; }
+  .total { font-size: 96px; }
+  .de { font-size: 28px; color: #a8a8a8; margin-left: 14px; }
+  .mas-lleno { font-size: 24px; color: var(--texto-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
+.frase {
+  padding: 20px 26px; border-radius: 22px; background: #0e0e0e; border: 1px solid rgba(201, 162, 39, 0.35); display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+  .titulo { font-size: 42px; line-height: 1.02; text-wrap: pretty; }
+  .puntos > span:not(.numero) { height: 6px; &.activo { width: 36px; background: var(--oro-oscuro); } }
+}
+
+/* Qué página de tarjetas grandes se ve cuando hay más de 2 turnos para destacar. */
+.paginas-destacados {
+  position: absolute; top: 8px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px;
+  span { height: 8px; width: 10px; border-radius: 4px; background: #333; transition: width .4s; &.activo { width: 40px; background: var(--degradado-oro); } }
+}
+.destacado { animation: entrar-destacado .6s ease-out; }
+@keyframes entrar-destacado { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+/* Descripción opcional de la clase, bajo el coach. */
+.descripcion-tv { font-size: 24px; color: var(--oro); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Controles: aparecen con actividad y se ocultan solos; no se escalan con el lienzo para que se lean en cualquier pantalla. */
+:host.sin-cursor { cursor: none; }
+.controles {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 50; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding: 14px 24px; background: #0b0b0b; border-bottom: 1px solid var(--borde-2); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+  transform: translateY(-100%); pointer-events: none; transition: transform .25s ease;
+  &.visibles { transform: none; pointer-events: auto; }
+  justify-content: flex-end;
+  .rotulo { margin-right: auto; font-size: 13px; letter-spacing: .12em; color: var(--tenue); text-transform: uppercase; display: inline-flex; align-items: center; gap: 8px; .icono { color: var(--oro); } }
+  button { display: inline-flex; align-items: center; gap: 6px; .icono { font-size: 18px; } }
+}

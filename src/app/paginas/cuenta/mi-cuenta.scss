@@ -1,0 +1,93 @@
+:host { display: flex; flex-direction: column; gap: 16px; }
+
+.perfil {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; padding: 18px 22px;
+  background: radial-gradient(circle at 0 0, rgba(201, 162, 39, 0.10), transparent 55%), var(--tarjeta);
+}
+.avatar.grande { width: 64px; height: 64px; font-size: 24px; box-shadow: 0 0 0 4px rgba(201, 162, 39, 0.15); }
+.identidad {
+  flex: 1 1 220px; min-width: 0; display: flex; flex-direction: column; gap: 4px;
+  h2 { font-size: 30px; overflow-wrap: anywhere; }
+  .tenue { font-size: 14px; }
+}
+.insignias { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; .insignia { gap: 4px; } .icono { font-size: 15px; } }
+
+.estado {
+  list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; flex: 1 1 360px;
+  li {
+    flex: 1 1 170px; min-width: 0; display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px;
+    border-radius: 12px; border: 1px solid var(--borde-2); background: var(--tarjeta-2);
+    > .icono { color: var(--tenue-2); }
+    > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    strong { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    small { font-size: 12px; color: var(--tenue); }
+    &.bien > .icono { color: var(--oro); }
+    &.pendiente { border-color: rgba(224, 132, 111, 0.45); > .icono, small { color: var(--error); } }
+  }
+}
+
+.planes { display: flex; flex-direction: column; gap: 10px; }
+.encabezado { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.enlace {
+  display: inline-flex; align-items: center; gap: 4px; color: var(--oro); font-weight: 700; font-size: 13px; text-decoration: none;
+  .icono { font-size: 17px; }
+  &:hover { text-decoration: underline; }
+}
+.rejilla-planes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 12px; }
+.esqueleto.plan { height: 120px; }
+
+/* Las dos tarjetas a la misma altura: sin huecos debajo de la más corta. */
+.columnas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 16px; align-items: stretch; }
+.seccion { display: flex; flex-direction: column; gap: 14px; padding: 20px 22px; }
+.cabecera {
+  display: flex; gap: 12px; align-items: flex-start;
+  > .icono {
+    width: 40px; height: 40px; border-radius: 10px; background: var(--oro-suave); border: 1px solid rgba(242, 210, 122, 0.3);
+    display: flex; align-items: center; justify-content: center; font-size: 21px; flex: none;
+  }
+  h2 { font-size: 26px; }
+  .tenue { font-size: 13px; margin-top: 2px; }
+}
+
+.confirmar { gap: 10px; .boton-linea-oro { align-self: flex-start; } }
+.texto-claro { font-size: 14px; color: var(--texto-2); }
+.fila { display: flex; gap: 8px; }
+.codigo { flex: 1; letter-spacing: 6px; font-weight: 700; text-align: center; }
+
+.formulario { display: flex; flex-direction: column; gap: 10px; }
+.pareja { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.acciones { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.clave {
+  position: relative;
+  .campo { padding-right: 48px; }
+  .ver {
+    position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 36px; height: 36px; border: none;
+    border-radius: 8px; background: transparent; color: var(--tenue); display: flex; align-items: center; justify-content: center;
+    &:hover { color: var(--oro); }
+  }
+}
+.requisitos {
+  list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--tenue);
+  li { display: flex; align-items: center; gap: 5px; transition: color .15s; }
+  .icono { font-size: 15px; }
+  li.cumple { color: var(--texto-2); .icono { color: var(--oro); } }
+}
+.salir {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  margin-top: auto; padding-top: 14px; border-top: 1px solid var(--borde);
+  strong { font-size: 14px; }
+  .tenue { font-size: 13px; }
+}
+
+.perfil-carga { height: 104px; }
+.alto { height: 320px; }
+
+@media (max-width: 600px) {
+  .perfil { padding: 20px; gap: 16px; }
+  .avatar.grande { width: 60px; height: 60px; font-size: 22px; }
+  .identidad { flex: 1 1 0; h2 { font-size: 26px; } }
+  .estado {
+    flex: 1 1 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+    li { padding: 9px 10px; gap: 8px; > .icono { font-size: 19px; } strong { font-size: 13px; } small { font-size: 11px; } }
+  }
+}

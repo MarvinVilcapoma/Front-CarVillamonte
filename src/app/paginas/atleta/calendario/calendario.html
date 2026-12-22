@@ -1,0 +1,127 @@
+@if (sesion.esAtleta() && planes(); as p) {
+  <div class="planes">
+    <app-tarjeta-plan [plan]="p.regular" tipo="Regular" [siguientes]="p.siguientes" />
+    <app-tarjeta-plan [plan]="p.finDeSemana" tipo="FinDeSemana" [siguientes]="p.siguientes" />
+  </div>
+}
+
+<div class="controles" [class.fijos]="pantalla.compacta()">
+  <div class="fila-controles">
+    <div class="navegacion">
+      <button class="boton-icono grande" type="button" (click)="cambiarSemana(-7)" aria-label="Semana anterior" title="Semana anterior"><span class="icono">chevron_left</span></button>
+      <button class="boton-icono grande" type="button" (click)="cambiarSemana(7)" aria-label="Semana siguiente" title="Semana siguiente"><span class="icono">chevron_right</span></button>
+      <button class="boton" type="button" (click)="estaSemana()">Esta semana</button>
+      <div class="titulo semana">{{ tituloSemana() }}</div>
+    </div>
+    <div class="leyenda">
+      <span class="texto-claro">Ingreso cada 30 min · Duración 1 h 20 min</span>
+      <span><i class="muestra"></i>Disponible</span>
+      <span><i class="muestra reservado"></i>Reservado</span>
+      <span><i class="muestra lleno"></i>Lleno</span>
+    </div>
+  </div>
+
+  @if (pantalla.compacta() && semana(); as s) {
+    <div class="chips-dias">
+      @for (dia of s.dias; track dia.fecha; let i = $index) {
+        <button type="button" [class.activo]="i === indiceDia()" [class.hoy]="dia.fecha === hoy()" (click)="diaElegido.set(i)">
+          <span>{{ dia.feriado ? 'FER' : nombreDia(dia) }}</span>
+          <span class="titulo">{{ numeroDia(dia) }}</span>
+        </button>
+      }
+    </div>
+  }
+</div>
+
+@if (cargando() && !semana()) {
+  <div class="esqueletos">
+    @for (n of [1, 2, 3, 4, 5, 6, 7]; track n) { <div class="esqueleto"></div> }
+  </div>
+} @else if (pantalla.compacta()) {
+  <!-- Celular: lista del día elegido -->
+  <div class="lista-dia">
+    @if (diaVisible(); as dia) {
+      @if (dia.cierraA) { <div class="aviso-dia">Atiende hasta las {{ horaCorta(dia.cierraA) }}</div> }
+      @for (item of dia.turnos; track item.turno.id) {
+        @let v = vista(item);
+        <div class="turno-lista" [class.mio]="v.reservado" [class.pasado]="v.pasado" [attr.data-ahora]="item.turno.fase !== 'Finalizado' && dia.fecha === hoy() ? '' : null">
+          <div class="hora"><div class="titulo">{{ horaCorta(item.turno.horaInicio) }}</div><div>a {{ horaCorta(item.turno.horaFin) }}</div></div>
+          <div class="medio">
+            <div class="linea"><span class="coach" [class.circuito]="!item.turno.profesor" [attr.data-tamano]="tamanoCoach(item.turno.profesor)" [title]="item.turno.profesor ? 'Coach ' + item.turno.profesor : 'Circuito libre'">{{ profesorCorto(item.turno.profesor) }}</span><span class="tenue">{{ item.turno.reservados }}/{{ item.turno.cupo }}</span></div>
+            @if (item.turno.descripcion) { <div class="descripcion" [title]="item.turno.descripcion">{{ item.turno.descripcion }}</div> }
+            <div class="barra fina"><span [class.gris]="!v.habilitado" [style.width.%]="v.porcentaje"></span></div>
+            <span class="cupos" [style.color]="v.colorCupos">{{ v.textoCupos }}</span>
+          </div>
+          @if (esMiTurnoDeProfesor(item.turno)) {
+            <a class="boton-linea-oro accion" [routerLink]="['/checkin']" [queryParams]="{ turno: item.turno.id }">Asistencia</a>
+          } @else if (sesion.esStaff()) {
+            <button type="button" class="boton-linea-oro accion" (click)="verAsistentes(item.turno)">Asistentes</button>
+          } @else {
+            <button type="button" class="accion" [class]="'boton-' + v.claseBoton" [disabled]="!v.habilitado || enviando() === item.turno.id" (click)="alPulsar(item)">
+              {{ enviando() === item.turno.id ? '…' : v.etiquetaBoton }}
+            </button>
+          }
+        </div>
+      } @empty {
+        <div class="vacio">
+          <span class="icono">event_busy</span>
+          <strong>{{ dia.cerrado ? (dia.feriado ?? 'Local cerrado') : 'Día de descanso' }}</strong>
+          <span>No hay turnos programados este día.</span>
+        </div>
+      }
+    }
+  </div>
+} @else if (semana(); as s) {
+  <!-- Escritorio: rejilla de la semana -->
+  <section class="calendario">
+    <div class="rejilla" #rejilla>
+      <div class="cabecera">
+        <div class="rotulo ingreso">Ingreso</div>
+        @for (dia of s.dias; track dia.fecha) {
+          <div class="dia" [class.hoy]="dia.fecha === hoy()">
+            <span class="nombre-dia">{{ nombreDia(dia) }}@if (dia.feriado) { · FERIADO }</span>
+            <span class="titulo numero">{{ numeroDia(dia) }}</span>
+          </div>
+        }
+      </div>
+      @for (fila of filas(); track fila.hora) {
+        <div class="fila" [class.en-curso]="fila.enCurso" [attr.data-ahora]="fila.enCurso ? '' : null">
+          <div class="hora"><span class="titulo">{{ fila.hora }}</span><span>a {{ fila.fin }}</span></div>
+          @for (celda of fila.celdas; track celda.dia.fecha) {
+            <div class="celda">
+              @if (celda.item && celda.vista; as v) {
+                <div class="turno" [class.mio]="v.reservado" [class.lleno]="v.lleno" [class.pasado]="v.pasado"
+                  [class.abrible]="sesion.esStaff()" [attr.role]="sesion.esStaff() ? 'button' : null" [attr.tabindex]="sesion.esStaff() ? 0 : null"
+                  (click)="verAsistentes(celda.item.turno)" (keydown.enter)="verAsistentes(celda.item.turno)"
+                  [title]="'Turno ' + fila.hora + '–' + fila.fin + ' · ' + (celda.item.turno.profesor ? 'Coach ' + celda.item.turno.profesor : 'Circuito libre') + (celda.item.turno.descripcion ? ' · ' + celda.item.turno.descripcion : '')">
+                  <div class="linea">
+                    <span class="coach" [class.circuito]="!celda.item.turno.profesor" [attr.data-tamano]="tamanoCoach(celda.item.turno.profesor)">{{ profesorCorto(celda.item.turno.profesor) }}@if (celda.item.turno.descripcion) {<span class="marca-descripcion" aria-label="Tiene descripción"></span>}</span>
+                    <span class="cuenta">{{ celda.item.turno.reservados }}/{{ celda.item.turno.cupo }}</span>
+                  </div>
+                  <div class="linea">
+                    <span class="libres" [style.color]="v.colorCupos">{{ v.textoCorto }}</span>
+                    @if (esMiTurnoDeProfesor(celda.item.turno)) {
+                      <a class="mini linea-oro" [routerLink]="['/checkin']" [queryParams]="{ turno: celda.item.turno.id }">Asistencia</a>
+                    } @else if (sesion.esAtleta()) {
+                      <button type="button" class="mini" [class]="v.claseBoton" [disabled]="!v.habilitado || enviando() === celda.item.turno.id" (click)="alPulsar(celda.item)">
+                        {{ enviando() === celda.item.turno.id ? '…' : v.etiquetaBoton }}
+                      </button>
+                    }
+                  </div>
+                </div>
+              } @else {
+                <div class="sin-turno">{{ celda.dia.turnos.length ? '—' : celda.dia.cerrado ? 'Cerrado' : 'Descanso' }}</div>
+              }
+            </div>
+          }
+        </div>
+      } @empty {
+        <div class="vacio semana-vacia"><span class="icono">event_busy</span><strong>Sin turnos esta semana</strong></div>
+      }
+    </div>
+  </section>
+}
+
+@if (turnoAbierto(); as turno) {
+  <app-asistentes-turno [turno]="turno" (cerrar)="turnoAbierto.set(null)" />
+}

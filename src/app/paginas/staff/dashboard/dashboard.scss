@@ -1,0 +1,49 @@
+:host { display: contents; }
+.indicadores { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.indicador {
+  padding: 16px 18px; border-radius: 16px; background: var(--tarjeta); border: 1px solid var(--borde); display: flex; flex-direction: column; gap: 4px;
+  .rotulo { font-size: 13px; color: var(--tenue); }
+  .valor { font-size: 56px; }
+  .detalle { font-size: 13px; color: #7a7a7a; }
+}
+.alto-indicador { height: 120px; }
+.columnas { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 1100px) { .columnas { grid-template-columns: minmax(0, 1fr); } }
+
+.tabla { border-radius: 18px; background: var(--tarjeta); border: 1px solid var(--borde); overflow: hidden; }
+.fila-tabla {
+  display: grid; grid-template-columns: 90px 1.2fr 1.3fr 96px 110px; gap: 12px; align-items: center;
+  padding: 12px 20px; border-bottom: 1px solid #191919;
+  &.encabezado { padding: 14px 20px; border-bottom-color: var(--borde); }
+}
+.en-curso { background: rgba(201, 162, 39, 0.06); }
+.hora { font-size: 22px; }
+.coach { font-size: 14px; color: var(--texto-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.progreso { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--texto-2); .barra { flex: 1; } }
+.asistencia { font-size: 14px; font-weight: 600; color: #5e5e5e; &.oro { color: var(--oro); } }
+
+.encabezado-lista { padding: 14px 16px; border-bottom: 1px solid var(--borde); }
+.fila-lista {
+  display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid #191919;
+  .hora { width: 50px; flex: none; }
+  .medio { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+  .derecha { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+  .asistencia { font-size: 12px; }
+}
+
+.grafico { display: flex; flex-direction: column; gap: 18px; padding: 22px; h2 { font-size: 26px; } }
+.leyenda { display: flex; gap: 16px; font-size: 12px; color: #9a9a9a; span { display: flex; align-items: center; gap: 6px; } }
+.muestra { width: 10px; height: 10px; border-radius: 2px; background: #3a3a3a; &.oro { background: var(--degradado-oro); } }
+.barras { height: 220px; display: flex; align-items: flex-end; gap: 3px; border-bottom: 1px solid var(--borde-2); }
+.columna {
+  flex: 1; height: 100%; display: flex; align-items: flex-end; justify-content: center; gap: 3px;
+  span { width: 40%; border-radius: 3px 3px 0 0; }
+  .reservas { background: #3a3a3a; }
+  .asistieron { background: linear-gradient(180deg, #f2d27a, #c9a227); }
+}
+.eje { display: flex; gap: 3px; margin-top: -10px; span { flex: 1; text-align: center; font-size: 11px; color: #7a7a7a; white-space: nowrap; } }
+.nota { font-size: 13px; line-height: 1.5; }
+.selector-vista {
+  align-self: flex-start; width: min(100%, 420px);
+  button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; .icono { font-size: 18px; } }
+}

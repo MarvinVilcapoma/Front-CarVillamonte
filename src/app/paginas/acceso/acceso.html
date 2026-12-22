@@ -1,0 +1,45 @@
+<div class="pagina">
+  <!-- Solo en escritorio: la marca ocupa su propio lado para que el formulario quepa sin desplazarse. -->
+  <section class="lado-marca">
+    <div class="marca-grande">
+      <app-logo [tamano]="120" />
+      <div class="titulo nombre">CAR VILLAMONTE</div>
+      <div class="lema">CENTRO DE ALTO RENDIMIENTO</div>
+    </div>
+    <ul class="beneficios">
+      <li><span class="icono">calendar_month</span>Reserva tus clases de la semana</li>
+      <li><span class="icono">workspace_premium</span>Revisa tu plan y tus clases disponibles</li>
+      <li><span class="icono">history</span>Consulta tu historial de asistencia</li>
+    </ul>
+  </section>
+
+  <section class="lado-formulario">
+    <div class="caja" [class.ancha]="modo() === 'crear'">
+      <div class="marca">
+        <app-logo [tamano]="64" />
+        <div>
+          <div class="titulo nombre">CAR VILLAMONTE</div>
+          <div class="lema">CENTRO DE ALTO RENDIMIENTO</div>
+        </div>
+      </div>
+
+      @if (modo() === 'ingresar' || modo() === 'crear') {
+        <div class="segmentos pestanas" [class.en-crear]="modo() === 'crear'">
+          <button type="button" [class.activo]="modo() === 'ingresar'" (click)="modo.set('ingresar')">Ingresar</button>
+          <button type="button" [class.activo]="modo() === 'crear'" (click)="modo.set('crear')">Crear cuenta</button>
+        </div>
+      } @else {
+        <div class="encabezado-modo">
+          <button class="boton-icono" type="button" (click)="modo.set('ingresar')" aria-label="Volver" title="Volver a Ingresar"><span class="icono">arrow_back</span></button>
+          <h2 class="titulo">{{ titulos[modo()] }}</h2>
+        </div>
+      }
+
+      @switch (modo()) {
+        @case ('ingresar') { <app-ingresar (cambiar)="modo.set($event)" /> }
+        @case ('crear') { <app-crear-cuenta /> }
+        @case ('olvide') { <app-olvide-clave /> }
+      }
+    </div>
+  </section>
+</div>

@@ -1,0 +1,82 @@
+<div class="segmentos selector-vista" role="tablist" aria-label="Vista del dashboard">
+  <button type="button" role="tab" [attr.aria-selected]="vista() === 'Hoy'" [class.activo]="vista() === 'Hoy'" (click)="vista.set('Hoy')">
+    <span class="icono">today</span>Hoy
+  </button>
+  <button type="button" role="tab" [attr.aria-selected]="vista() === 'Reportes'" [class.activo]="vista() === 'Reportes'" (click)="vista.set('Reportes')">
+    <span class="icono">date_range</span>Reportes por fechas
+  </button>
+</div>
+
+@if (vista() === 'Reportes') {
+  <app-reportes />
+} @else if (datos(); as d) {
+  <div class="indicadores">
+    @for (indicador of indicadores(); track indicador.rotulo) {
+      <div class="indicador">
+        <div class="rotulo">{{ indicador.rotulo }}</div>
+        <div class="titulo valor" [class.oro]="indicador.oro">{{ indicador.valor }}</div>
+        <div class="detalle">{{ indicador.detalle }}</div>
+      </div>
+    }
+  </div>
+
+  @if (!d.detalle.length) {
+    <div class="vacio"><span class="icono">event_busy</span><strong>Hoy no hay clases programadas.</strong></div>
+  } @else {
+    <div class="columnas">
+      <section class="tabla">
+        @if (pantalla.compacta()) {
+          <div class="rotulo encabezado-lista">Turnos de hoy</div>
+          @for (turno of d.detalle; track turno.id) {
+            <div class="fila-lista" [class.en-curso]="turno.fase === 'EnCurso'">
+              <span class="titulo hora">{{ horaCorta(turno.horaInicio) }}</span>
+              <div class="medio">
+                <span class="coach" [title]="turno.profesor ?? 'Circuito libre'">{{ turno.profesor ?? 'Circuito libre' }}</span>
+                <div class="progreso"><div class="barra"><span [style.width.%]="porcentaje(turno)"></span></div><span>{{ turno.reservados }}/{{ turno.cupo }}</span></div>
+              </div>
+              <div class="derecha">
+                <app-insignia-fase [fase]="turno.fase" />
+                <span class="oro asistencia">{{ asistencia(turno) }}</span>
+              </div>
+            </div>
+          }
+        } @else {
+          <div class="fila-tabla encabezado rotulo"><span>Hora</span><span>Coach</span><span>Reservas</span><span>Asistencia</span><span>Estado</span></div>
+          @for (turno of d.detalle; track turno.id) {
+            <div class="fila-tabla" [class.en-curso]="turno.fase === 'EnCurso'">
+              <span class="titulo hora">{{ horaCorta(turno.horaInicio) }}</span>
+              <span class="coach" [title]="turno.profesor ?? 'Circuito libre'">{{ turno.profesor ?? 'Circuito libre' }}</span>
+              <div class="progreso"><div class="barra"><span [style.width.%]="porcentaje(turno)"></span></div><span>{{ turno.reservados }}/{{ turno.cupo }}</span></div>
+              <span class="asistencia" [class.oro]="turno.fase !== 'Programado'">{{ asistencia(turno) }}</span>
+              <app-insignia-fase [fase]="turno.fase" />
+            </div>
+          }
+        }
+      </section>
+
+      <section class="tarjeta grafico">
+        <h2 class="titulo">Reservas vs asistencia</h2>
+        <div class="leyenda">
+          <span><i class="muestra"></i>Reservas</span>
+          <span><i class="muestra oro"></i>Asistencia real</span>
+        </div>
+        <div class="barras">
+          @for (turno of d.detalle; track turno.id) {
+            <div class="columna" [title]="horaCorta(turno.horaInicio) + ' · ' + turno.reservados + ' reservas · ' + turno.asistieron + ' asistieron'">
+              <span class="reservas" [style.height.%]="alto(turno.reservados)"></span>
+              <span class="asistieron" [style.height.%]="alto(turno.asistieron)"></span>
+            </div>
+          }
+        </div>
+        <div class="eje">
+          @for (turno of d.detalle; track turno.id) { <span>{{ etiquetaEje(turno) }}</span> }
+        </div>
+        <div class="tenue nota">Escala sobre {{ escala() }} atletas. Los turnos que aún no ingresan no registran asistencia.</div>
+      </section>
+    </div>
+  }
+} @else {
+  <div class="indicadores">
+    @for (n of [1, 2, 3, 4]; track n) { <div class="esqueleto alto-indicador"></div> }
+  </div>
+}

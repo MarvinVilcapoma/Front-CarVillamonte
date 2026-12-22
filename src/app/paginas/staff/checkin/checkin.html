@@ -1,0 +1,92 @@
+@if (cargando()) {
+  <div class="esqueleto alto"></div>
+} @else if (!turnos().length) {
+  <div class="vacio">
+    <span class="icono">event_busy</span>
+    <strong>{{ sesion.esStaff() ? 'Hoy no hay clases para hacer check-in.' : 'Hoy no tienes turnos asignados.' }}</strong>
+  </div>
+} @else {
+  <div class="rejilla" [class.compacta]="pantalla.compacta()">
+    @if (pantalla.compacta()) {
+      <div class="elegir">
+        <div class="linea"><span class="rotulo">Elige el turno</span><button class="boton-linea-oro chico" type="button" (click)="irAEnCurso()">Ir a en curso</button></div>
+        <div class="tira">
+          @for (t of turnos(); track t.id) {
+            <button type="button" class="chip-turno" [class.activo]="t.id === elegidoId()" [class.en-curso]="t.fase === 'EnCurso'" [class.terminado]="t.fase === 'Finalizado'" (click)="elegir(t)">
+              <span class="titulo">{{ horaCorta(t.horaInicio) }}</span>
+              <span class="estado">{{ t.fase === 'EnCurso' ? 'EN CURSO' : t.fase === 'Finalizado' ? 'TERMINÓ' : 'PRÓXIMO' }}</span>
+              <span class="cuenta">{{ t.fase === 'Programado' ? plural(t.reservados, 'reserva') : t.asistieron + '/' + t.reservados + ' pres.' }}</span>
+            </button>
+          }
+        </div>
+      </div>
+    } @else {
+      <section class="turnos">
+        <div class="rotulo">Clases de hoy</div>
+        @for (t of turnos(); track t.id) {
+          <button type="button" class="turno" [class.activo]="t.id === elegidoId()" (click)="elegir(t)">
+            <span class="titulo hora">{{ horaCorta(t.horaInicio) }}</span>
+            <span class="medio"><strong>{{ t.profesor ?? 'Circuito libre' }}</strong><span class="tenue">{{ t.asistieron }} de {{ t.reservados }} presentes</span></span>
+            <app-insignia-fase [fase]="t.fase" />
+          </button>
+        }
+      </section>
+    }
+
+    <section class="tarjeta detalle">
+      @if (elegido(); as t) {
+        <div class="cabecera">
+          <div>
+            <h2 class="titulo">Turno {{ horaCorta(t.horaInicio) }}</h2>
+            <div class="tenue">{{ horaCorta(t.horaInicio) }} – {{ horaCorta(t.horaFin) }} · {{ lineaProfesor(t.profesor) }}</div>
+            @if (t.descripcion) { <div class="descripcion">{{ t.descripcion }}</div> }
+          </div>
+          <div class="presentes"><div class="titulo oro">{{ presentes() }}/{{ lista()?.atletas?.length ?? 0 }}</div><div class="tenue">presentes</div></div>
+        </div>
+        <div class="acciones">
+          <div class="buscador">
+            <span class="icono">search</span>
+            <input class="campo" [ngModel]="busqueda()" (ngModelChange)="alBuscar($event)" placeholder="Buscar atleta por nombre o documento…">
+          </div>
+          @if (hayPendientes() && t.fase !== 'Programado') {
+            <button class="boton-linea-oro" type="button" [disabled]="enviando() === 'todos'" (click)="todosAsistieron()"><span class="icono">done_all</span>Asistieron todos</button>
+          }
+        </div>
+
+        <div class="atletas lista-desplazable">
+          @for (a of filas(); track a.reservaId) {
+            <div class="atleta">
+              <div class="avatar" [class.oro]="a.asistio">{{ a.iniciales }}</div>
+              <div class="nombre">
+                <div [title]="a.nombre">{{ a.nombre }}</div>
+                <div class="tenue">{{ a.documento ? 'Doc. ' + a.documento : '' }}@if (a.sinReserva) { · sin reserva }@if (a.sinSaldo) { · <span class="error-texto">sin saldo</span> }</div>
+              </div>
+              @if (!pantalla.compacta()) {
+                <span class="insignia" [class.oro-suave]="a.asistio">{{ a.asistio ? 'Asistió ✓' : 'Reservado' }}</span>
+              }
+              <button type="button" [class]="a.asistio ? 'boton' : 'boton-oro'" class="marcar" [disabled]="enviando() === a.reservaId" (click)="alternar(a)">
+                {{ a.asistio ? 'Desmarcar' : pantalla.compacta() ? 'Marcar' : 'Marcar asistencia' }}
+              </button>
+            </div>
+          } @empty {
+            <div class="vacio">
+              @if (busqueda()) { <span>Ningún atleta del turno coincide con “{{ busqueda() }}”.</span> }
+              @else { <span>Esta clase aún no tiene reservas.{{ sesion.esStaff() ? ' Busca un atleta para registrarlo.' : '' }}</span> }
+            </div>
+          }
+
+          @if (extras().length) {
+            <div class="rotulo sin-reserva">Sin reserva en esta clase</div>
+            @for (a of extras(); track a.id) {
+              <div class="atleta">
+                <div class="avatar">{{ a.iniciales }}</div>
+                <div class="nombre"><div>{{ a.nombre }}</div><div class="tenue">Doc. {{ a.documento }}</div></div>
+                <button class="boton marcar" type="button" [disabled]="enviando() === a.id" (click)="agregar(a)">Agregar y marcar</button>
+              </div>
+            }
+          }
+        </div>
+      }
+    </section>
+  </div>
+}

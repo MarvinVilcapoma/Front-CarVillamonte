@@ -1,0 +1,140 @@
+<div class="escenario">
+  <div class="pantalla" [style.transform]="'scale(' + escala() + ')'">
+    <header>
+      <div class="marca">
+        <app-logo [tamano]="96" />
+        <div>
+          <div class="titulo nombre">CAR VILLAMONTE</div>
+          <div class="lema">CENTRO DE ALTO RENDIMIENTO</div>
+        </div>
+      </div>
+      <div class="reloj">
+        <div class="fecha">
+          <div class="dia">{{ fecha() }}</div>
+          <div class="cuenta">{{ rotuloTurnos() }}</div>
+        </div>
+        <div class="hora"><span class="titulo texto-oro">{{ hora().slice(0, 5) }}</span><span class="titulo segundos">{{ hora().slice(6, 8) }}</span></div>
+      </div>
+    </header>
+
+    @if (!tv()) {
+      <div class="cuerpo cargando">
+        <div class="fila-esqueleto">@for (n of [1, 2, 3]; track n) { <div class="esqueleto"></div> }</div>
+        <div class="esqueleto pie-esqueleto"></div>
+      </div>
+    } @else if (!turnos().length) {
+      <div class="cuerpo descanso">
+        <div class="hoy">HOY</div>
+        <div class="titulo grande">Día de descanso</div>
+        <div class="explicacion">No hay turnos programados. ¡Nos vemos en el próximo entrenamiento!</div>
+        <div class="titulo frase-grande">“{{ frases()[indiceFrase()] }}”</div>
+      </div>
+    } @else {
+      <div class="cuerpo">
+        @if (paginasDestacados() > 1) {
+          <div class="paginas-destacados">
+            @for (i of rango(paginasDestacados()); track i) { <span [class.activo]="i === paginaDestacados()"></span> }
+          </div>
+        }
+        <div class="destacados">
+          @for (d of destacados(); track d.turno.id) {
+            @let grupo = integrantes(d);
+            <div class="destacado" [class.en-curso]="d.enCurso">
+              <div class="insignia-tv" [class.oro]="d.enCurso">
+                @if (d.enCurso) { <span class="pulso"></span> }
+                {{ d.enCurso ? 'EN CURSO' : d.etiqueta }}
+              </div>
+              <div>
+                <div class="titulo horario">{{ horaCorta(d.turno.horaInicio) }} – {{ horaCorta(d.turno.horaFin) }}</div>
+                <div class="coach" [attr.data-tamano]="tamanoLinea(d.turno.profesor)">{{ lineaProfesor(d.turno.profesor) }}</div>
+                @if (d.turno.descripcion) { <div class="descripcion-tv">{{ d.turno.descripcion }}</div> }
+              </div>
+              <div class="ocupacion">
+                <span class="titulo">{{ d.turno.reservados }}/{{ d.turno.cupo }}</span>
+                <div class="barra gruesa"><span [style.width.%]="porcentaje(d.turno)"></span></div>
+              </div>
+              <div class="estado" [class.oro]="d.enCurso">{{ estado(d) }}</div>
+              @if (!d.turno.atletas.length) {
+                <div class="sin-reservas">Aún no hay reservas</div>
+              } @else {
+                @if (grupo.paginas > 1) {
+                  <div class="paginador">
+                    <span>INTEGRANTES</span>
+                    <div class="puntos">
+                      @for (i of rango(grupo.paginas); track i) { <span [class.activo]="i === grupo.actual"></span> }
+                      <span class="titulo numero">{{ grupo.actual + 1 }}/{{ grupo.paginas }}</span>
+                    </div>
+                  </div>
+                }
+                <div class="atletas" [style.grid-template-columns]="'repeat(' + columnas() + ', minmax(0, 1fr))'">
+                  @for (a of grupo.atletas; track a.nombre + a.iniciales) {
+                    <div class="atleta" [class.presente]="a.asistio">
+                      <div class="avatar" [class.oro]="a.asistio">{{ a.iniciales }}@if (a.asistio) { <span class="check">✓</span> }</div>
+                      <span>{{ a.nombre }}</span>
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+          } @empty {
+            <div class="destacado finalizada">
+              <div class="titulo grande-media">Jornada finalizada</div>
+              <div class="explicacion">{{ tv()!.asistentes }} atletas entrenaron hoy en el CAR. Nos vemos mañana.</div>
+            </div>
+          }
+        </div>
+
+        <div class="inferior">
+          <div class="proximos">
+            <div class="cabecera">
+              <span class="rotulo-tv">PRÓXIMOS INGRESOS</span>
+              <div class="leyenda">
+                <span><i class="oro"></i>Asistió</span>
+                <span><i></i>Reservado</span>
+                @if (paginas() > 1) {
+                  <div class="puntos">
+                    @for (i of rango(paginas()); track i) { <span [class.activo]="i === pagina()"></span> }
+                    <span class="titulo numero">{{ pagina() + 1 }}/{{ paginas() }}</span>
+                  </div>
+                }
+              </div>
+            </div>
+            @if (!siguientes().length) {
+              <div class="sin-mas">No hay más ingresos por hoy</div>
+            } @else {
+              <div class="tarjetas">
+                @for (t of turnosDePagina(); track t.id) {
+                  <div class="proximo">
+                    <span class="titulo">{{ horaCorta(t.horaInicio) }}</span>
+                    <div class="coach-corto" [attr.data-tamano]="tamanoCorto(t.profesor)">{{ profesorCorto(t.profesor) }}</div>
+                    <div class="ocupacion-chica"><div class="barra"><span [style.width.%]="porcentaje(t)"></span></div><span>{{ t.reservados }}/{{ t.cupo }}</span></div>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+          <div class="asistentes">
+            <div class="rotulo-tv">ASISTENTES HOY</div>
+            <div><span class="titulo texto-oro total">{{ tv()!.asistentes }}</span><span class="de">de {{ tv()!.reservados }} {{ tv()!.reservados === 1 ? 'reserva' : 'reservas' }}</span></div>
+            @if (masLleno(); as m) { <div class="mas-lleno">Más lleno: {{ horaCorta(m.horaInicio) }} · {{ m.reservados }}/{{ m.cupo }}</div> }
+          </div>
+          <div class="frase">
+            <div class="titulo">“{{ frases()[indiceFrase()] }}”</div>
+            <div class="puntos">@for (i of rango(frases().length); track i) { <span [class.activo]="i === indiceFrase()"></span> }</div>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+</div>
+
+<div class="controles" [class.visibles]="controles()" [style.min-height.px]="altoEncabezado * escala()" role="toolbar" aria-label="Opciones del modo TV">
+  <span class="rotulo"><span class="icono">tv</span>Modo TV · se oculta solo</span>
+  @if (puedeVolver()) {
+    <button type="button" class="boton" (click)="volverAlPanel()"><span class="icono">arrow_back</span>Volver al panel</button>
+  }
+  <button type="button" class="boton" (click)="alternarPantallaCompleta()">
+    <span class="icono">{{ pantallaCompleta() ? 'fullscreen_exit' : 'fullscreen' }}</span>{{ pantallaCompleta() ? 'Salir de pantalla completa' : 'Pantalla completa' }}
+  </button>
+  <button type="button" class="boton-peligro" (click)="salir()"><span class="icono">logout</span>Cerrar sesión</button>
+</div>

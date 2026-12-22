@@ -1,0 +1,131 @@
+<app-panel-lateral titulo="Ficha del atleta" [ancho]="520" (cerrar)="cerrar.emit()">
+  <div>
+    <div class="nombre">{{ atleta().nombre }}</div>
+    <div class="tenue">{{ nombresDocumento[atleta().tipoDocumento] }} {{ atleta().documento }}@if (!atleta().activo) { · <span class="error-texto">Quitado</span> }</div>
+    <div class="desde"><span class="icono">calendar_month</span>Atleta desde el {{ fechaConAnio(atletaDesde()) }} · hace {{ tiempoDesde(atletaDesde(), reloj.hoy()) }}</div>
+  </div>
+
+  <div class="planes">
+    @for (m of planes(); track m.id) {
+      <div class="plan">
+        <span>{{ m.tipo === 'Regular' ? 'Regular' : 'Fin de semana' }} · {{ m.nombrePlan }}</span>
+        <span class="tenue">hasta el {{ fechaCorta(m.fechaFin) }} · {{ nombresEstado[m.estado] }}</span>
+        <span class="titulo disponibles" [class.agotado]="m.disponibles === 0">{{ m.disponibles }}/{{ m.clasesTotales }}</span>
+      </div>
+    } @empty {
+      <div class="plan"><span>Sin plan</span><span class="tenue">Asígnale uno en Membresía para poder reservar.</span></div>
+    }
+  </div>
+
+  <div class="segmentos">
+    @if (atleta().activo) {
+      <button type="button" [class.activo]="pestana() === 'Reservar'" (click)="elegirPestana('Reservar')">Reservar</button>
+      <button type="button" [class.activo]="pestana() === 'Proximas'" (click)="elegirPestana('Proximas')">Próximas <span class="cuenta">{{ proximas().length }}</span></button>
+    }
+    <button type="button" [class.activo]="pestana() === 'Planes'" (click)="elegirPestana('Planes')">Planes</button>
+    <button type="button" [class.activo]="pestana() === 'Historial'" (click)="elegirPestana('Historial')">Historial</button>
+  </div>
+
+  @switch (pestana()) {
+    @case ('Reservar') {
+      <div class="dias">
+        <button class="boton-icono" type="button" [disabled]="esSemanaActual()" (click)="cambiarSemana(-7)" aria-label="Semana anterior" [title]="esSemanaActual() ? 'No se reserva en semanas pasadas' : 'Semana anterior'"><span class="icono">chevron_left</span></button>
+        @for (d of dias(); track d.fecha) {
+          <button type="button" class="dia" [class.activo]="d.fecha === fecha()" [class.hoy]="d.fecha === reloj.hoy()" [disabled]="d.fecha < reloj.hoy()" [title]="d.fecha < reloj.hoy() ? 'Día pasado: ya no se reserva' : null" (click)="elegirDia(d.fecha)">
+            <span class="nombre-dia">{{ d.nombre }}</span><span class="numero-dia">{{ d.numero }}</span>
+          </button>
+        }
+        <button class="boton-icono" type="button" (click)="cambiarSemana(7)" aria-label="Semana siguiente" title="Semana siguiente"><span class="icono">chevron_right</span></button>
+      </div>
+
+      <div class="titulo-dia">
+        <span class="titulo">{{ tituloDia() }}</span>
+        @if (dia(); as d) {
+          @if (d.feriado) { <span class="insignia" [class.alerta]="d.cerrado">{{ d.feriado }}{{ d.cerrado ? ' · cerrado' : d.cierraA ? ' · hasta las ' + horaCorta(d.cierraA) : '' }}</span> }
+          <span class="tenue">{{ d.planRequerido === 'FinDeSemana' ? 'Usa el plan fin de semana' : 'Usa el plan regular' }}</span>
+        }
+      </div>
+
+      <div class="turnos">
+        @if (!semana()) {
+          <div class="esqueleto alto"></div>
+        } @else {
+          @for (item of dia()?.turnos ?? []; track item.turno.id) {
+            @let v = vista(item);
+            <div class="turno" [class.reservado]="v.reservado" [class.pasado]="v.pasado">
+              <div class="hora titulo">{{ horaCorta(item.turno.horaInicio) }}</div>
+              <div class="medio">
+                <div class="coach" [title]="lineaProfesor(item.turno.profesor)">{{ lineaProfesor(item.turno.profesor) }}</div>
+                <div class="cupos" [style.color]="v.colorCupos">{{ v.textoCupos }}</div>
+              </div>
+              <button type="button" class="accion" [class.boton-oro]="v.claseBoton === 'oro'" [class.boton-linea-oro]="v.claseBoton === 'linea-oro'" [class.boton]="v.claseBoton === 'apagado'"
+                      [disabled]="!v.habilitado || enviandoTurno(item)" (click)="alPulsarTurno(item)">{{ v.etiquetaBoton }}</button>
+            </div>
+          } @empty {
+            <div class="vacio">{{ dia()?.cerrado ? 'El local no abre este día.' : 'No hay clases este día.' }}</div>
+          }
+        }
+      </div>
+    }
+
+    @case ('Proximas') {
+      <div class="lista">
+        @for (r of proximas(); track r.id) {
+          <div class="reserva">
+            <div class="cuando"><span class="titulo">{{ fechaCorta(r.fecha) }}</span><span>{{ horaCorta(r.horaInicio) }}</span></div>
+            <div class="medio">
+              <div class="coach" [title]="lineaProfesor(r.profesor)">{{ lineaProfesor(r.profesor) }}</div>
+              <div class="tenue pequeno">{{ nombresOrigen[r.origen] }}{{ r.plan ? ' · ' + r.plan : ' · sin plan' }}</div>
+            </div>
+            @if (sePuedeCancelar(r)) {
+              <button class="boton-linea-oro accion" type="button" [disabled]="enviando() === r.id" (click)="cancelarProxima(r)">Cancelar</button>
+            } @else {
+              <span class="insignia oro-suave">En curso</span>
+            }
+          </div>
+        } @empty {
+          <div class="vacio">No tiene reservas próximas. Resérvale una en la pestaña Reservar.</div>
+        }
+      </div>
+    }
+
+    @case ('Planes') {
+      <div class="lista">
+        @for (m of todosLosPlanes(); track m.id) {
+          <div class="plan-historial" [class.inactivo]="!m.activa || m.estado === 'Vencida'">
+            <div class="cabeza-plan">
+              <strong>{{ m.nombrePlan }}</strong>
+              <span class="tenue">{{ m.tipo === 'Regular' ? 'Regular' : 'Fin de semana' }}</span>
+              <span class="insignia" [class.oro-suave]="m.activa && m.estado === 'Vigente'" [class.apagada]="!m.activa || m.estado === 'Vencida'">{{ m.activa ? nombresEstado[m.estado] : 'Quitado' }}</span>
+            </div>
+            <div class="tenue">Del {{ fechaConAnio(m.fechaInicio) }} al {{ fechaConAnio(m.fechaFin) }}@if (m.pausa) { · congelado desde el {{ fechaConAnio(m.pausa.desde) }}@if (m.pausa.hasta) { hasta el {{ fechaConAnio(m.pausa.hasta) }} } }</div>
+            <div class="tenue">{{ m.usadas }} de {{ m.clasesTotales }} clases usadas@if (m.reservadas) { · {{ m.reservadas }} reservadas } · {{ soles(m.precio) }}@if (m.asignadaEn) { · asignado el {{ fechaConAnio(diaEnPeru(m.asignadaEn)) }} }</div>
+          </div>
+        } @empty {
+          <div class="vacio">Todavía no tiene planes.</div>
+        }
+      </div>
+    }
+
+    @case ('Historial') {
+      <div class="lista lista-desplazable">
+        @for (r of historial(); track r.id) {
+          <div class="reserva" [class.cancelada]="r.situacion === 'Cancelada'">
+            <div class="cuando"><span class="titulo">{{ fechaCorta(r.fecha) }}</span><span>{{ horaCorta(r.horaInicio) }}</span></div>
+            <div class="medio">
+              <div class="coach" [title]="lineaProfesor(r.profesor)">{{ lineaProfesor(r.profesor) }}</div>
+              <div class="tenue pequeno">{{ nombresOrigen[r.origen] }}{{ r.plan ? ' · ' + r.plan : ' · sin plan' }}</div>
+            </div>
+            <span class="insignia" [class.oro-suave]="r.situacion === 'Asistio'" [class.alerta]="r.situacion === 'Falto'" [class.apagada]="r.situacion === 'Cancelada'">{{ nombresSituacion[r.situacion] }}</span>
+          </div>
+        } @empty {
+          @if (!cargandoHistorial()) { <div class="vacio">Todavía no tiene reservas.</div> }
+        }
+        @if (siguiente()) {
+          <div appFinDeLista [activo]="!cargandoHistorial()" (alcanzado)="cargarMas()"></div>
+          <button class="boton cargar-mas" type="button" [disabled]="cargandoHistorial()" (click)="cargarMas()">{{ cargandoHistorial() ? 'Cargando…' : 'Cargar más' }}</button>
+        }
+      </div>
+    }
+  }
+</app-panel-lateral>

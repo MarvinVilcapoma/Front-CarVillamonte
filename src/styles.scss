@@ -1,0 +1,179 @@
+// Estilos globales de CAR Villamonte: paleta negra y oro del prototipo.
+:root {
+  --fondo: #0a0a0a;
+  --fondo-lateral: #0e0e0e;
+  --tarjeta: #111111;
+  --tarjeta-2: #151515;
+  --campo: #0a0a0a;
+  --borde: #1f1f1f;
+  --borde-2: #2a2a2a;
+  --texto: #ededed;
+  --texto-2: #bdbdbd;
+  --tenue: #8a8a8a;
+  --tenue-2: #6b6b6b;
+  --oro: #f2d27a;
+  --oro-oscuro: #c9a227;
+  --degradado-oro: linear-gradient(135deg, #c9a227, #f2d27a);
+  --oro-suave: rgba(201, 162, 39, 0.12);
+  --oro-borde: rgba(242, 210, 122, 0.55);
+  --error: #e0846f;
+  --radio: 10px;
+  --radio-tarjeta: 18px;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; height: 100%; }
+
+body {
+  background: var(--fondo);
+  color: var(--texto);
+  font-family: Barlow, system-ui, sans-serif;
+  font-size: 15px;
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; }
+input::placeholder { color: #5e5e5e; }
+select option { background: #141414; color: var(--texto); }
+
+* { scrollbar-width: thin; scrollbar-color: #333 transparent; }
+
+// Tipografía
+.titulo { font-family: 'Bebas Neue', sans-serif; font-weight: 400; line-height: 1; letter-spacing: 0.5px; margin: 0; }
+.rotulo { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 12px; letter-spacing: 2px; color: var(--tenue-2); text-transform: uppercase; }
+.tenue { color: var(--tenue); }
+.oro { color: var(--oro); }
+.error-texto { color: var(--error); font-size: 13px; line-height: 1.4; }
+.icono { font-family: 'Material Symbols Outlined'; font-weight: 400; font-size: 22px; line-height: 1; font-feature-settings: 'liga'; user-select: none; }
+.texto-oro {
+  background: linear-gradient(160deg, #f2d27a 10%, #c9a227 55%, #f2d27a 90%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+
+// Botones
+.boton {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 42px; padding: 0 18px; border-radius: var(--radio); border: 1px solid #333;
+  background: transparent; color: var(--texto); font-weight: 700; font-size: 14px; white-space: nowrap;
+  transition: border-color .15s, color .15s, background .15s;
+  &:hover:not(:disabled) { border-color: var(--oro); color: var(--oro); }
+  &:disabled { opacity: .55; }
+  .icono { font-size: 20px; }
+}
+.boton-oro {
+  @extend .boton;
+  border: none; background: var(--degradado-oro); color: #0a0a0a;
+  &:hover:not(:disabled) { color: #0a0a0a; filter: brightness(1.06); }
+}
+.boton-linea-oro {
+  @extend .boton;
+  border-color: var(--oro-borde); color: var(--oro);
+  &:hover:not(:disabled) { background: var(--oro-suave); }
+}
+.boton-peligro {
+  @extend .boton;
+  border-color: #3a2a26; color: var(--error);
+  &:hover:not(:disabled) { border-color: var(--error); color: var(--error); }
+}
+.boton-icono {
+  width: 36px; height: 36px; border-radius: 8px; border: 1px solid var(--borde-2); background: transparent;
+  color: var(--texto-2); display: inline-flex; align-items: center; justify-content: center; flex: none;
+  .icono { font-size: 18px; }
+  &:hover:not(:disabled) { border-color: var(--oro); color: var(--oro); }
+}
+.boton-texto { border: none; background: transparent; color: var(--tenue); font-weight: 600; padding: 0; }
+.boton-ancho { width: 100%; height: 48px; }
+
+// Formularios
+.campo {
+  width: 100%; height: 46px; padding: 0 14px; border-radius: var(--radio); border: 1px solid var(--borde-2);
+  background: var(--campo); color: var(--texto); font-size: 16px; outline: none;
+  &:focus { border-color: var(--oro-borde); }
+  &.con-error { border-color: var(--error); }
+}
+select.campo { padding: 0 10px; }
+.etiqueta { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #9a9a9a; min-width: 0; }
+.fila-campos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.buscador {
+  position: relative; flex: 1 1 200px; min-width: 0;
+  .icono { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: 19px; color: var(--tenue-2); }
+  .campo { padding-left: 40px; height: 42px; font-size: 15px; }
+}
+
+// Selector de opciones (segmented control)
+.segmentos {
+  display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--campo); border: 1px solid var(--borde-2);
+  button {
+    flex: 1; height: 38px; border: none; border-radius: 8px; background: transparent; color: var(--texto-2);
+    font-weight: 700; font-size: 13px;
+    &.activo { background: var(--degradado-oro); color: #0a0a0a; }
+  }
+}
+
+// Píldoras de filtro
+.pildora {
+  height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--borde-2); background: transparent;
+  color: var(--texto-2); font-weight: 700; font-size: 13px;
+  &.activo { background: var(--oro-suave); color: var(--oro); border-color: var(--oro-borde); }
+}
+
+// Contenedores
+.tarjeta { padding: 24px; border-radius: var(--radio-tarjeta); background: var(--tarjeta); border: 1px solid var(--borde); }
+/* Celular: menos relleno para que el contenido de la tarjeta tenga ancho. */
+@media (max-width: 600px) { .tarjeta { padding: 18px 16px; } }
+.vacio {
+  padding: 40px 20px; border: 1px dashed var(--borde-2); border-radius: 14px; text-align: center; color: var(--tenue);
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  .icono { font-size: 34px; color: #5e5e5e; }
+  strong { color: var(--texto); font-size: 16px; }
+}
+.resaltado {
+  padding: 14px 16px; border-radius: 12px; background: rgba(201, 162, 39, 0.08); border: 1px solid rgba(242, 210, 122, 0.35);
+  display: flex; flex-direction: column; gap: 4px;
+}
+
+// Insignias
+.insignia {
+  display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+  border: 1px solid #333; color: var(--texto-2); white-space: nowrap;
+  &.oro { background: var(--degradado-oro); color: #0a0a0a; border: none; }
+  &.oro-suave { background: rgba(201, 162, 39, 0.14); color: var(--oro); border-color: rgba(242, 210, 122, 0.4); }
+  &.apagada { color: #7a7a7a; border-color: var(--borde-2); }
+  &.alerta { color: var(--error); border-color: rgba(224, 132, 111, 0.5); }
+}
+
+// Avatar con iniciales
+.avatar {
+  flex: none; width: 40px; height: 40px; border-radius: 50%; background: #2a2a2a; color: #9a9a9a;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 16px;
+  &.oro { background: var(--degradado-oro); color: #0a0a0a; }
+}
+
+// Barra de progreso
+.barra {
+  height: 6px; border-radius: 3px; background: #232323; overflow: hidden; display: flex;
+  > span { height: 100%; background: var(--degradado-oro); }
+  > span.gris { background: #5a5a5a; }
+}
+
+// Carga
+@keyframes brillo { 0% { background-position: -400px 0; } 100% { background-position: 400px 0; } }
+.esqueleto {
+  border-radius: 12px; background: linear-gradient(90deg, #121212 0%, #1c1c1c 50%, #121212 100%);
+  background-size: 400px 100%; animation: brillo 1.2s linear infinite;
+}
+
+/* Botones finales de un panel lateral (<div pie>): uno debajo de otro, separados. */
+[pie] { display: flex; flex-direction: column; gap: 10px; }
+
+/* Lista larga con su propio desplazamiento: la página no se alarga y los filtros quedan a la vista. */
+.lista-desplazable {
+  overflow-y: auto; overscroll-behavior: contain; max-height: min(640px, calc(100dvh - 390px)); min-height: 220px;
+  padding-right: 6px; scrollbar-width: thin; scrollbar-color: #3a3a3a transparent;
+}
+@media (max-width: 900px) { .lista-desplazable { max-height: 65dvh; } }

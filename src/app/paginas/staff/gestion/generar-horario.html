@@ -1,0 +1,77 @@
+<app-panel-lateral titulo="Generar horario" subtitulo="Crea todos los turnos de uno o varios días de una vez." [ancho]="460" (cerrar)="cerrar.emit()">
+  <div class="bloque">
+    <div class="linea">
+      <span class="etiqueta-texto">Días · {{ etiquetaSemana() }}</span>
+      <div class="atajos">
+        <button type="button" (click)="elegirDias([0, 1, 2, 3, 4])">Lun–Vie</button>
+        <button type="button" (click)="elegirDias([5, 6])">Sáb–Dom</button>
+        <button type="button" (click)="elegirDias([0, 1, 2, 3, 4, 5, 6])">Todos</button>
+      </div>
+    </div>
+    <div class="dias">
+      @for (dia of botonesDias(); track $index) {
+        <button type="button" [class.activo]="dia.activo" (click)="alternarDia($index)">
+          <span>{{ dia.nombre }}</span><span class="titulo">{{ dia.numero }}</span>
+        </button>
+      }
+    </div>
+  </div>
+
+  <div class="fila-campos">
+    <label class="etiqueta">Primer ingreso<input class="campo" type="time" step="1800" [ngModel]="desde()" (ngModelChange)="desde.set($event)"></label>
+    <label class="etiqueta">Último ingreso<input class="campo" type="time" step="1800" [ngModel]="hasta()" (ngModelChange)="hasta.set($event)"></label>
+  </div>
+
+  <div class="bloque">
+    <span class="etiqueta-texto">Ingreso cada</span>
+    <div class="segmentos">
+      @for (minutos of config().intervalosIngreso; track minutos) {
+        <button type="button" [class.activo]="cada() === minutos" (click)="cada.set(minutos)">{{ minutos }} min</button>
+      }
+    </div>
+    <span class="nota">Cada turno dura {{ config().duracionMinutos }} minutos.</span>
+  </div>
+
+  <div class="fila-campos">
+    <label class="etiqueta">Coach
+      <select class="campo" [(ngModel)]="profesorId">
+        <option value="">Circuito libre</option>
+        @for (p of profesores(); track p.id) { <option [value]="p.id">{{ p.nombre }}</option> }
+      </select>
+    </label>
+    <label class="etiqueta">Cupo por turno<input class="campo" type="number" min="1" [max]="config().cupoMaximo" [(ngModel)]="cupo"></label>
+  </div>
+
+  <label class="etiqueta">Descripción de las clases <span class="tenue">(opcional)</span>
+    <input class="campo" [(ngModel)]="descripcion" [maxlength]="largoDescripcion" placeholder="Ej.: Funcional, movilidad y core…">
+  </label>
+
+  <label class="etiqueta">Repetir
+    <select class="campo" [ngModel]="semanas()" (ngModelChange)="semanas.set(+$event)">
+      <option [value]="1">Solo esta semana</option>
+      <option [value]="2">2 semanas</option>
+      <option [value]="4">4 semanas</option>
+      <option [value]="8">8 semanas</option>
+    </select>
+  </label>
+
+  <div class="bloque">
+    <span class="etiqueta-texto">Si ya hay turnos en esos días</span>
+    <div class="segmentos">
+      <button type="button" [class.activo]="reemplazar()" (click)="reemplazar.set(true)">Reemplazar</button>
+      <button type="button" [class.activo]="!reemplazar()" (click)="reemplazar.set(false)">Solo completar</button>
+    </div>
+    <span class="nota">{{ reemplazar() ? 'Se cancelan los turnos que no calcen con el nuevo horario.' : 'Se mantienen los turnos actuales y solo se agregan los que falten.' }}</span>
+  </div>
+
+  <div class="resaltado">
+    <div class="titulo oro resumen">{{ resumen() }}</div>
+    <div class="texto-claro">{{ detalle() }}</div>
+  </div>
+  @if (envio.mensaje()) { <div class="error-texto">{{ envio.mensaje() }}</div> }
+
+  <div pie class="pie">
+    <button class="boton" type="button" (click)="cerrar.emit()">Cancelar</button>
+    <button class="boton-oro" type="button" [disabled]="envio.ocupado()" (click)="generar()">{{ envio.ocupado() ? 'Generando…' : 'Generar turnos' }}</button>
+  </div>
+</app-panel-lateral>

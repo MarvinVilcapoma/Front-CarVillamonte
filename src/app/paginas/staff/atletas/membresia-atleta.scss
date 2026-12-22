@@ -1,0 +1,23 @@
+.nombre { font-size: 18px; font-weight: 700; }
+.tenue { font-size: 13px; }
+.pequeno { font-size: 12px; }
+.actual { padding: 16px; border-radius: 14px; background: var(--campo); border: 1px solid #232323; display: flex; flex-direction: column; gap: 8px; }
+.linea { display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; color: var(--texto-2); .titulo { font-size: 30px; } }
+.barra.gruesa { height: 8px; }
+.siguiente { display: flex; align-items: center; gap: 8px; padding-top: 8px; border-top: 1px solid #232323; font-size: 12px; color: #9a9a9a; .icono { font-size: 18px; color: var(--oro); } }
+.bloque { display: flex; flex-direction: column; gap: 8px; }
+.plan {
+  padding: 12px 14px; border-radius: 12px; border: 1px solid var(--borde-2); background: var(--campo); text-align: left;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  strong { display: block; font-size: 15px; }
+  .desc { display: block; font-size: 12px; opacity: .8; }
+  .precio { font-size: 24px; }
+  &.activo { background: var(--degradado-oro); color: #0a0a0a; border: none; }
+}
+.vence {
+  height: 46px; display: flex; align-items: center; padding: 0 12px; border-radius: 10px; border: 1px solid rgba(242, 210, 122, 0.35);
+  background: rgba(201, 162, 39, 0.06); color: var(--oro); font-weight: 700; font-size: 15px;
+}
+.clave { align-items: stretch; }
+.fila-clave { display: flex; gap: 8px; .campo { flex: 1; } }
+.secundarios { display: flex; gap: 10px; .boton { flex: 1; } }

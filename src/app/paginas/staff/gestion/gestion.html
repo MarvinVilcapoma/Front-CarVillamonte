@@ -1,0 +1,64 @@
+<div class="barra-dias">
+  <div class="dias">
+    <button class="boton-icono" type="button" (click)="cambiarSemana(-7)" aria-label="Semana anterior" title="Semana anterior"><span class="icono">chevron_left</span></button>
+    @for (dia of dias(); track dia.fecha) {
+      <button type="button" class="dia" [class.activo]="dia.fecha === fecha()" [class.hoy]="dia.fecha === reloj.hoy()" (click)="elegirDia(dia.fecha)"><span class="nombre-dia">{{ dia.nombre }}</span> <span class="numero-dia">{{ dia.numero }}</span></button>
+    }
+    <button class="boton-icono" type="button" (click)="cambiarSemana(7)" aria-label="Semana siguiente" title="Semana siguiente"><span class="icono">chevron_right</span></button>
+  </div>
+  <div class="botones">
+    <button class="boton-linea-oro" type="button" (click)="abrirGenerar()"><span class="icono">auto_awesome_motion</span>Generar horario</button>
+    <button class="boton-oro" type="button" [disabled]="esPasado()" [title]="esPasado() ? 'No se crean turnos en días pasados' : null" (click)="abrirTurno(null)"><span class="icono">add</span>Nuevo turno</button>
+  </div>
+</div>
+
+<div class="subtitulo-dia">
+  <span class="titulo">{{ tituloDia() }}</span>
+  @if (turnos().length && !esPasado()) {
+    <button class="boton-texto peligro" type="button" (click)="dejarSinClases()">Dejar el día sin clases</button>
+  }
+</div>
+
+<section class="tabla">
+  @if (cargando() && !turnos().length) {
+    <div class="esqueleto alto"></div>
+  } @else if (pantalla.compacta()) {
+    @for (t of turnos(); track t.id) {
+      <div class="fila-lista">
+        <div class="medio">
+          <div class="titulo hora">{{ horaCorta(t.horaInicio) }}–{{ horaCorta(t.horaFin) }}</div>
+          <div class="tenue">{{ t.profesor ?? 'Sin profesor (circuito)' }} · {{ t.reservados }}/{{ t.cupo }} reservas</div>
+          @if (t.descripcion) { <div class="descripcion">{{ t.descripcion }}</div> }
+        </div>
+        <button class="boton" type="button" [disabled]="t.fase !== 'Programado'" [title]="motivoSinEditar(t)" (click)="abrirTurno(t)">Editar</button>
+      </div>
+    } @empty {
+      <div class="vacio sin-borde">No hay turnos este día. Crea el primero con “Nuevo turno”.</div>
+    }
+  } @else {
+    <div class="fila-tabla encabezado rotulo"><span>Horario</span><span>Coach</span><span>Cupo máx.</span><span>Reservas</span><span>Estado</span><span></span></div>
+    @for (t of turnos(); track t.id) {
+      <div class="fila-tabla">
+        <span class="titulo hora">{{ horaCorta(t.horaInicio) }}–{{ horaCorta(t.horaFin) }}</span>
+        <span class="coach">
+          <span [class.tenue]="!t.profesor">{{ t.profesor ?? 'Sin profesor (circuito)' }}</span>
+          @if (t.descripcion) { <span class="descripcion" [title]="t.descripcion">{{ t.descripcion }}</span> }
+        </span>
+        <span>{{ t.cupo }}</span>
+        <span class="texto-claro">{{ t.reservados }}</span>
+        <app-insignia-fase [fase]="t.fase" />
+        <button class="boton chico" type="button" [disabled]="t.fase !== 'Programado'" [title]="motivoSinEditar(t)" (click)="abrirTurno(t)">Editar</button>
+      </div>
+    } @empty {
+      <div class="vacio sin-borde">No hay turnos este día. Crea el primero con “Nuevo turno”.</div>
+    }
+  }
+</section>
+
+@if (panel(); as p) {
+  @if (p.tipo === 'turno') {
+    <app-formulario-turno [turno]="p.turno" [fecha]="fecha()" [config]="config()!" [profesores]="profesores()" (cerrar)="panel.set(null)" (guardado)="alGuardar()" />
+  } @else {
+    <app-generar-horario [lunes]="lunes()" [diaInicial]="indiceDia()" [config]="config()!" [profesores]="profesores()" (cerrar)="panel.set(null)" (generado)="alGuardar()" />
+  }
+}
