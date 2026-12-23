@@ -7,19 +7,20 @@ import { Avisos } from '../ui/avisos';
 
 const CLAVE_TOKEN = 'car.token';
 const CLAVE_USUARIO = 'car.usuario';
-const CLAVE_VENCE = 'car.vence';
+/** Guardaba cuándo vencía el token, hasta que las sesiones dejaron de vencer: se borra al cerrar sesión. */
+const CLAVE_VENCE_ANTIGUA = 'car.vence';
 /** Parámetro de Ingresar con la pantalla a la que se quería llegar. */
 const PARAMETRO_VOLVER = 'volver';
-/** setTimeout no admite esperas de más de unos 24 días; las sesiones duran horas. */
-const ESPERA_MAXIMA_MS = 2_147_483_647;
 
-/** La sesión vive en localStorage para sobrevivir a una recarga; las señales la exponen a las pantallas. */
+/**
+ * La sesión vive en localStorage para sobrevivir a una recarga; las señales la exponen a las pantallas.
+ * El token no vence: la API lo rechaza (401) cuando se cierra esa sesión, y entonces se termina aquí.
+ */
 @Injectable({ providedIn: 'root' })
 export class Sesion {
   private readonly api = inject(Api);
   private readonly router = inject(Router);
   private readonly avisos = inject(Avisos);
-  private temporizadorVence: ReturnType<typeof setTimeout> | null = null;
 
   readonly token = signal<string | null>(localStorage.getItem(CLAVE_TOKEN));
   readonly usuario = signal<UsuarioSesionDto | null>(leerUsuarioGuardado());
@@ -36,20 +37,11 @@ export class Sesion {
     return roles.some(rol => propios.includes(rol));
   }
 
-  constructor() {
-    // Al abrir la página con una sesión guardada que ya venció, se descarta sin pedir nada a la API.
-    if (this.venceEnMs() <= 0) this.olvidar();
-    else this.programarVencimiento();
-  }
-
   guardar(sesion: SesionDto): void {
     localStorage.setItem(CLAVE_TOKEN, sesion.token);
     localStorage.setItem(CLAVE_USUARIO, JSON.stringify(sesion.usuario));
-    if (sesion.expira) localStorage.setItem(CLAVE_VENCE, sesion.expira);
-    else localStorage.removeItem(CLAVE_VENCE);
     this.token.set(sesion.token);
     this.usuario.set(sesion.usuario);
-    this.programarVencimiento();
   }
 
   /**
@@ -75,10 +67,19 @@ export class Sesion {
     this.usuario.set(usuario);
   }
 
-  /** Cierra en el servidor (todos los dispositivos) y luego en este navegador. */
-  async salir(): Promise<void> {
+  /** Cierra la sesión de este dispositivo en el servidor y luego en este navegador. Las de sus otros dispositivos siguen. */
+  salir(): Promise<void> {
+    return this.cerrarEnServidor('/api/auth/salir');
+  }
+
+  /** Cierra todas sus sesiones, también la de este dispositivo. */
+  salirDeTodas(): Promise<void> {
+    return this.cerrarEnServidor('/api/auth/salir-de-todas');
+  }
+
+  private async cerrarEnServidor(ruta: string): Promise<void> {
     try {
-      await this.api.post('/api/auth/salir');
+      await this.api.post(ruta);
     } finally {
       this.cerrarLocal();
     }
@@ -91,8 +92,8 @@ export class Sesion {
   }
 
   /**
-   * La sesión venció o la API dejó de aceptarla (401): se cierra una sola vez, con un único aviso, aunque fallen
-   * varias peticiones a la vez.
+   * La API dejó de aceptar la sesión (401): se cerró desde otro dispositivo, se cambió la contraseña o venció por
+   * inactividad. Se cierra una sola vez, con un único aviso, aunque fallen varias peticiones a la vez.
    */
   terminar(motivo: string = MENSAJE_SESION_TERMINADA): void {
     if (!this.activa()) return;
@@ -104,29 +105,9 @@ export class Sesion {
   olvidar(): void {
     localStorage.removeItem(CLAVE_TOKEN);
     localStorage.removeItem(CLAVE_USUARIO);
-    localStorage.removeItem(CLAVE_VENCE);
-    this.cancelarVencimiento();
+    localStorage.removeItem(CLAVE_VENCE_ANTIGUA);
     this.token.set(null);
     this.usuario.set(null);
-  }
-
-  /** Cierra la sesión justo cuando vence el token, sin esperar a que falle una petición. El televisor no vence. */
-  private programarVencimiento(): void {
-    this.cancelarVencimiento();
-    const ms = this.venceEnMs();
-    if (!this.activa() || ms === Infinity) return;
-    this.temporizadorVence = setTimeout(() => this.terminar(), Math.min(ms, ESPERA_MAXIMA_MS));
-  }
-
-  private cancelarVencimiento(): void {
-    if (this.temporizadorVence) clearTimeout(this.temporizadorVence);
-    this.temporizadorVence = null;
-  }
-
-  /** Milisegundos hasta que vence; Infinity si no vence o si no se sabe (sesiones guardadas antes de este cambio). */
-  private venceEnMs(): number {
-    const vence = localStorage.getItem(CLAVE_VENCE);
-    return vence ? Date.parse(vence) - Date.now() : Infinity;
   }
 
   /** Pantalla de inicio según el rol. */

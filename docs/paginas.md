@@ -15,7 +15,7 @@ Qué tiene cada pantalla, quién la ve, qué endpoints usa y qué eventos de tie
   - Menú lateral fijo con la marca y los enlaces por grupo. "General" tiene Calendario y, según el rol, Mis reservas o Asistencia. "Staff" tiene Dashboard, Check-in, Gestión de clases, Atletas (clientes) y Planes y precios.
   - **Mi cuenta no está en el menú:** se abre con un clic en la tarjeta del usuario (abajo del menú) o en las iniciales del encabezado en tablet y celular.
   - El enlace activo va en dorado con una franja a la izquierda.
-  - Abajo, "Abrir modo TV" (solo staff) y la tarjeta del usuario: iniciales, nombre, rol y el botón de cerrar sesión.
+  - Abajo, "Abrir modo TV" (solo staff) y la tarjeta del usuario: iniciales, nombre, rol y el botón de cerrar sesión. Antes de salir pregunta "¿Cerrar sesión?" y avisa que se cierra solo en este dispositivo.
   - El botón ☰ del encabezado contrae el menú a solo íconos, con el nombre al pasar el mouse y los grupos separados por una línea. La preferencia se guarda en el navegador (`car.menuColapsado`) y vale para pantallas de 1280 px o más.
   - **Laptop (1024 a 1279 px):** el menú empieza contraído a íconos para dejar ancho al contenido, como la rejilla del calendario. ☰ lo expande solo mientras dure la visita. La fecha larga del encabezado se oculta por debajo de 1200 px y queda la hora.
 - **Encabezado:** del mismo negro que la página. En escritorio muestra el título y el subtítulo de la pantalla, el punto de tiempo real (verde conectado, dorado reconectando, gris sin conexión) y la fecha de hoy en hora de Perú.
@@ -28,9 +28,8 @@ Qué tiene cada pantalla, quién la ve, qué endpoints usa y qué eventos de tie
 - **Revisión:** todas las pantallas y paneles se revisaron con Playwright en 360, 390, 768, 1024 y 1366 px, sin desbordes horizontales.
 - Al entrar abre la conexión SignalR y refresca los datos del usuario (`GET /api/auth/yo`).
 - **Fin de la sesión** (`core/sesion/sesion.ts`):
-  - Se guarda cuándo vence el token (`car.vence`, el `expira` de la API; 12 h por defecto). A esa hora la sesión se cierra sola, sin esperar a que falle una petición. El televisor no vence.
-  - Si al abrir la página la sesión guardada ya venció, se descarta y queda Ingresar, sin avisos.
-  - Si la API responde 401 (venció, cambió la contraseña o cerró sesión en otro dispositivo), `Sesion.terminar()` cierra una sola vez y muestra un único aviso: "Tu sesión terminó. Ingresa de nuevo.". Las demás peticiones que fallen a la vez devuelven `SesionTerminada`, que `Avisos.error` ignora: no salen avisos de error de más.
+  - El token no vence: la sesión sigue abierta hasta cerrarla. `Sesion.salir()` cierra solo este dispositivo (`POST /api/auth/salir`) y `Sesion.salirDeTodas()`, todos (`POST /api/auth/salir-de-todas`). La clave `car.vence`, de cuando el token vencía, se borra al cerrar sesión.
+  - Si la API responde 401 (la sesión se cerró desde otro dispositivo, se cambió la contraseña o venció por inactividad), `Sesion.terminar()` cierra una sola vez y muestra un único aviso: "Tu sesión terminó. Ingresa de nuevo.". Las demás peticiones que fallen a la vez devuelven `SesionTerminada`, que `Avisos.error` ignora: no salen avisos de error de más.
   - Si el 401 trae un motivo en `detail` (la cuenta se desactivó o se quedó sin roles), el aviso muestra ese motivo: "Tu cuenta ya no está habilitada. Acércate a recepción.".
   - Al cerrarse así, Ingresar recuerda la pantalla en que estaba (`?volver=`), y al ingresar de nuevo vuelve a ella.
 - **Enlace directo** (`conSesion` en `core/sesion/guardas.ts`): quien abre una ruta sin sesión (por ejemplo, `/checkin?turno=…`) va a `/ingresar?volver=<ruta>` y, al ingresar, crear su cuenta o recuperar la contraseña, llega a esa ruta. Solo se aceptan rutas de la app. Si su rol no puede abrirla, la guarda de rol lo lleva a su inicio.
@@ -165,8 +164,9 @@ Al ingresar, cada rol va a su inicio: el televisor a `/tv`, el staff a `/dashboa
 - **Mis planes** (solo atletas): las mismas tarjetas de plan del calendario, desde el almacén `MisPlanes`, con enlace a Mis reservas. Se actualizan en tiempo real con `MisReservasCambiaron` (lo escucha el aviso de plan del marco).
 - **Datos de contacto:** correo y celular (opcional). "Guardar datos" se activa solo si algo cambió; "Deshacer" vuelve a lo guardado. Cambiar un correo ya confirmado pide confirmación, porque hay que volver a confirmarlo. Si el correo falta confirmar, el código de 6 dígitos se escribe ahí mismo y se puede reenviar.
 - **Las dos tarjetas** (contacto y contraseña) tienen la misma altura, sin huecos. En el celular, las fichas de correo y celular van lado a lado.
-- **Contraseña y sesiones:** actual, y nueva y repetida lado a lado, con un botón para verlas y los requisitos en una línea (mínimo 6 caracteres, distinta de la actual, las dos coinciden). El botón se activa cuando se cumplen y pide confirmación; al cambiarla se guarda la sesión nueva que devuelve la API. "Cerrar todas" cierra la sesión en todos los dispositivos, este incluido, con confirmación.
-- **Endpoints:** `GET/PUT /api/mi-cuenta`, confirmación de correo, cambio de contraseña, `POST /api/auth/salir` y `GET /api/mis-reservas/planes` (atletas).
+- **Contraseña:** actual, y nueva y repetida lado a lado, con un botón para verlas y los requisitos en una línea (mínimo 6 caracteres, distinta de la actual, las dos coinciden). El botón se activa cuando se cumplen y pide confirmación; al cambiarla se guarda la sesión nueva que devuelve la API.
+- **Tus sesiones abiertas** (tarjeta de ancho completo): una fila por dispositivo, con un ícono según sea celular, tablet o computadora, "Este dispositivo" en dorado, el último uso ("Hace 12 min", "Ayer, 21:40", con `momentoRelativo` de `core/utiles/fechas.ts`), cuándo ingresó y la IP. Las demás tienen un botón para cerrarlas, con confirmación. Abajo, "Cerrar todas", también con confirmación, cierra todas, esta incluida.
+- **Endpoints:** `GET/PUT /api/mi-cuenta`, confirmación de correo, cambio de contraseña, `GET /api/mi-cuenta/sesiones`, `POST /api/mi-cuenta/sesiones/{id}/cerrar`, `POST /api/auth/salir-de-todas` y `GET /api/mis-reservas/planes` (atletas).
 
 ## Dashboard — `/dashboard`
 
@@ -318,7 +318,7 @@ Dos pestañas: **Hoy** y **Reportes por fechas**.
 - **Franja de controles:** no se ve mientras nadie toca la pantalla, y el cursor se esconde. Al mover el mouse, tocar o presionar una tecla, baja una franja que tapa el encabezado; se oculta sola a los 4 s sin actividad.
   - **Volver al panel** (solo staff y administrador): vuelve a su página de inicio sin cerrar la sesión.
   - **Pantalla completa / Salir de pantalla completa.**
-  - **Cerrar sesión**, con confirmación. Al staff y al administrador les avisa que la sesión se cierra en todos sus dispositivos; a la cuenta del televisor, que habrá que volver a ingresar con ella para mostrar las clases.
+  - **Cerrar sesión**, con confirmación. Al staff y al administrador les avisa que se cierra la sesión de este dispositivo, también en el panel; a la cuenta del televisor, que habrá que volver a ingresar con ella para mostrar las clases.
 - **Datos:**
   - Al cargar, `GET /api/tv`.
   - Luego `TvActualizada` por SignalR, y `VerTv` al conectar y reconectar.

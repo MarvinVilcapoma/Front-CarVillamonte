@@ -108,3 +108,17 @@ export function duracionTexto(minutos: number): string {
   if (minutos < 60) return `${minutos} min`;
   return `${Math.floor(minutos / 60)} h ${String(minutos % 60).padStart(2, '0')}`;
 }
+
+/**
+ * Un momento con zona de Perú ("2026-12-23T09:15:00-05:00") contado desde ahora: "Hace 12 min", "Hoy, 09:15",
+ * "Ayer, 21:40" o "Lun 14 dic, 09:15".
+ */
+export function momentoRelativo(momento: string, ahora = new Date()): string {
+  const minutos = Math.floor((ahora.getTime() - Date.parse(momento)) / 60_000);
+  if (minutos < 1) return 'Hace un momento';
+  if (minutos < 60) return `Hace ${minutos} min`;
+  const fecha = momento.slice(0, 10), hora = momento.slice(11, 16), hoy = hoyPeru(ahora);
+  if (fecha === hoy) return `Hoy, ${hora}`;
+  if (fecha === sumarDias(hoy, -1)) return `Ayer, ${hora}`;
+  return `${fechaCorta(fecha)}, ${hora}`;
+}

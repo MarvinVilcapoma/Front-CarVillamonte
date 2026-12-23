@@ -17,8 +17,12 @@ export type FiltroCuenta = 'Todos' | 'Pendientes' | 'ConCuenta';
 export interface UsuarioSesionDto {
   id: string; nombre: string; iniciales: string; roles: Rol[];
 }
-/** expira: null en el televisor, que no vence. */
-export interface SesionDto { token: string; expira: string | null; usuario: UsuarioSesionDto; }
+/** El token no vence: sirve hasta cerrar esa sesión, cerrar todas o cambiar la contraseña. */
+export interface SesionDto { token: string; usuario: UsuarioSesionDto; }
+/** Una de "Tus sesiones abiertas". inicio y ultimoUso, con zona: "2026-12-23T09:15:00-05:00". */
+export interface SesionAbiertaDto {
+  id: string; dispositivo: string; ultimaIp: string | null; inicio: string; ultimoUso: string; esEsta: boolean;
+}
 export interface CrearCuentaRequest {
   documento: string; tipoDocumento?: TipoDocumento | null; nombreCompleto: string; correo: string; celular: string | null; clave: string;
 }

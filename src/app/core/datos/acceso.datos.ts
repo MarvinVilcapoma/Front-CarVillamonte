@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { Api } from '../api/api';
-import { CodigoEnviadoDto, CrearCuentaRequest, MiCuentaDto, SesionDto } from '../modelos/tipos';
+import { CodigoEnviadoDto, CrearCuentaRequest, MiCuentaDto, SesionAbiertaDto, SesionDto } from '../modelos/tipos';
 
 /** Ingresar, crear la cuenta, recuperar la contraseña y "Mi cuenta". */
 @Injectable({ providedIn: 'root' })
@@ -46,6 +46,15 @@ export class AccesoDatos {
 
   cambiarClave(claveActual: string, claveNueva: string) {
     return this.api.put<SesionDto>('/api/mi-cuenta/clave', { claveActual, claveNueva });
+  }
+
+  /** La de este dispositivo primero. */
+  misSesiones() {
+    return this.api.get<SesionAbiertaDto[]>('/api/mi-cuenta/sesiones');
+  }
+
+  cerrarSesion(id: string) {
+    return this.api.post<void>(`/api/mi-cuenta/sesiones/${id}/cerrar`);
   }
 
   enviarCodigoCorreo() {

@@ -8,6 +8,7 @@ import { Logo } from '../../compartido/logo/logo';
 import { Sesion } from '../../core/sesion/sesion';
 import { Reloj } from '../../core/tiempo-real/reloj';
 import { TiempoReal } from '../../core/tiempo-real/tiempo-real';
+import { Confirmaciones } from '../../core/ui/confirmaciones';
 import { Pantalla } from '../../core/ui/pantalla';
 
 interface Enlace { ruta: string; texto: string; icono: string; corto?: string; }
@@ -36,6 +37,7 @@ export class Marco {
   protected readonly tiempoReal = inject(TiempoReal);
   protected readonly pantalla = inject(Pantalla);
   private readonly router = inject(Router);
+  private readonly confirmaciones = inject(Confirmaciones);
 
   protected readonly menuAbierto = signal(false);
   /** Preferencia guardada para pantallas anchas (≥ 1280 px). */
@@ -122,8 +124,12 @@ export class Marco {
     this.menuAbierto.set(false);
   }
 
-  protected salir(): void {
-    void this.sesion.salir();
+  /** Cierra solo este dispositivo. Para cerrar todas está Mi cuenta. */
+  protected async salir(): Promise<void> {
+    this.cerrarMenu();
+    const si = await this.confirmaciones.preguntar('¿Cerrar sesión?',
+      'Saldrás en este dispositivo. Tus otros dispositivos siguen con la sesión abierta.', { aceptar: 'Sí, cerrar sesión', peligro: true });
+    if (si) await this.sesion.salir();
   }
 
   /** Lee el título de la ruta más profunda; durante la primera navegación aún puede no haber ninguna. */

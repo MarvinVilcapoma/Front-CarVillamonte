@@ -103,7 +103,7 @@
       <div class="cabecera">
         <span class="icono oro">lock</span>
         <div>
-          <h2 class="titulo">Contraseña y sesiones</h2>
+          <h2 class="titulo">Contraseña</h2>
           <div class="tenue">Al cambiarla se cierra tu sesión en los demás dispositivos.</div>
         </div>
       </div>
@@ -131,18 +131,49 @@
           </button>
         </div>
       </form>
-
-      <div class="salir">
-        <div>
-          <strong>¿Entraste desde otro equipo?</strong>
-          <div class="tenue">Cierra tu sesión en todos, este incluido.</div>
-        </div>
-        <button class="boton-peligro" type="button" [disabled]="saliendo()" (click)="salirDeTodo()">
-          <span class="icono">logout</span>Cerrar todas
-        </button>
-      </div>
     </section>
   </div>
+
+  <section class="tarjeta seccion">
+    <div class="cabecera">
+      <span class="icono oro">devices</span>
+      <div>
+        <h2 class="titulo">Tus sesiones abiertas</h2>
+        <div class="tenue">Los dispositivos donde ingresaste. Si no reconoces uno, ciérralo y cambia tu contraseña.</div>
+      </div>
+    </div>
+
+    @if (sesiones(); as lista) {
+      <ul class="sesiones">
+        @for (s of lista; track s.id) {
+          <li [class.actual]="s.esEsta">
+            <span class="icono dispositivo">{{ icono(s.dispositivo) }}</span>
+            <div class="detalle">
+              <strong>{{ s.dispositivo }}@if (s.esEsta) { <span class="insignia oro">Este dispositivo</span> }</strong>
+              <small>
+                {{ s.esEsta ? 'En uso ahora' : 'Último uso: ' + relativo(s.ultimoUso) }} · Ingresó: {{ relativo(s.inicio) }}@if (s.ultimaIp) { · IP {{ s.ultimaIp }} }
+              </small>
+            </div>
+            @if (!s.esEsta) {
+              <button class="boton-icono" type="button" [disabled]="cerrando() === s.id" (click)="cerrarSesion(s)"
+                [attr.aria-label]="'Cerrar la sesión de ' + s.dispositivo" [title]="'Cerrar la sesión de ' + s.dispositivo">
+                <span class="icono">logout</span>
+              </button>
+            }
+          </li>
+        }
+      </ul>
+    } @else {
+      <div class="esqueleto sesiones-carga"></div>
+    }
+
+    <div class="salir">
+      <div class="tenue">Cierra tu sesión en todos tus dispositivos, este incluido.</div>
+      <button class="boton-peligro" type="button" [disabled]="saliendo()" (click)="salirDeTodo()">
+        <span class="icono">logout</span>Cerrar todas
+      </button>
+    </div>
+  </section>
 } @else {
   <div class="esqueleto perfil-carga"></div>
   <div class="columnas"><div class="esqueleto alto"></div><div class="esqueleto alto"></div></div>

@@ -160,10 +160,10 @@ export class ModoTv {
     else void document.documentElement.requestFullscreen().catch(() => undefined);
   }
 
-  /** Cierra la sesión en el servidor: también en los demás dispositivos de esa cuenta. */
+  /** Cierra la sesión de este dispositivo. Las de sus otros dispositivos siguen abiertas. */
   protected async salir(): Promise<void> {
     const mensaje = this.puedeVolver()
-      ? 'Se cierra tu sesión en todos tus dispositivos, también en el panel. Para volver a mostrar el TV, ingresa de nuevo.'
+      ? 'Se cierra tu sesión en este dispositivo, también en el panel. Para volver a mostrar el TV, ingresa de nuevo.'
       : '¿Cerrar la sesión de esta pantalla? Para volver a mostrar las clases, habrá que ingresar con la cuenta del televisor.';
     if (await this.confirmaciones.preguntar('Cerrar sesión', mensaje, { aceptar: 'Sí, cerrar sesión', peligro: true })) await this.sesion.salir();
   }

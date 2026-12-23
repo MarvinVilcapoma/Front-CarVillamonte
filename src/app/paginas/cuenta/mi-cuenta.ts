@@ -5,11 +5,12 @@ import { BotonReenviar } from '../../compartido/boton-reenviar/boton-reenviar';
 import { TarjetaPlan } from '../../compartido/tarjeta-plan/tarjeta-plan';
 import { AccesoDatos } from '../../core/datos/acceso.datos';
 import { MisPlanes } from '../../core/datos/mis-planes';
-import { MiCuentaDto } from '../../core/modelos/tipos';
+import { MiCuentaDto, SesionAbiertaDto } from '../../core/modelos/tipos';
 import { Sesion } from '../../core/sesion/sesion';
 import { Avisos } from '../../core/ui/avisos';
 import { Confirmaciones } from '../../core/ui/confirmaciones';
 import { Envio } from '../../core/ui/envio';
+import { momentoRelativo } from '../../core/utiles/fechas';
 import { NOMBRE_DOCUMENTO, soloDigitos } from '../../core/utiles/textos';
 import { ROLES } from '../admin/usuarios/roles';
 
@@ -17,7 +18,15 @@ const LARGO_MINIMO_CLAVE = 6;
 
 interface Requisito { texto: string; cumple: boolean; }
 
-/** Perfil, planes del atleta, datos de contacto con su confirmación de correo, contraseña y cierre de sesiones. */
+/** Ícono según el dispositivo que describe la API ("Safari en iPhone", "Chrome en Windows"). */
+function iconoDispositivo(dispositivo: string): string {
+  if (/iPhone|Android/.test(dispositivo)) return 'smartphone';
+  if (/iPad/.test(dispositivo)) return 'tablet_mac';
+  if (/Windows|Mac|Linux|ChromeOS/.test(dispositivo)) return 'laptop';
+  return 'devices';
+}
+
+/** Perfil, planes del atleta, datos de contacto con su confirmación de correo, contraseña y sesiones abiertas. */
 @Component({
   selector: 'app-mi-cuenta',
   imports: [FormsModule, RouterLink, BotonReenviar, TarjetaPlan],
@@ -47,6 +56,10 @@ export class MiCuenta {
   protected readonly claveRepetida = signal('');
   protected readonly verClaves = signal(false);
   protected readonly saliendo = signal(false);
+  protected readonly sesiones = signal<SesionAbiertaDto[] | null>(null);
+  protected readonly cerrando = signal<string | null>(null);
+  protected readonly icono = iconoDispositivo;
+  protected readonly relativo = momentoRelativo;
 
   protected readonly roles = computed(() => {
     const propios = this.sesion.usuario()?.roles ?? [];
@@ -121,7 +134,24 @@ export class MiCuenta {
       'Saldrás en todos tus dispositivos, este incluido, y tendrás que volver a ingresar.', { aceptar: 'Sí, cerrar todas', peligro: true });
     if (!si) return;
     this.saliendo.set(true);
-    await this.sesion.salir().catch(() => undefined);
+    await this.sesion.salirDeTodas().catch(() => undefined);
+  }
+
+  /** Por ejemplo, la de un celular perdido: ese dispositivo tendrá que volver a ingresar. */
+  protected async cerrarSesion(otra: SesionAbiertaDto): Promise<void> {
+    const si = await this.confirmaciones.preguntar('¿Cerrar esta sesión?',
+      `${otra.dispositivo} tendrá que volver a ingresar con tu documento y contraseña.`, { aceptar: 'Sí, cerrarla', peligro: true });
+    if (!si) return;
+    this.cerrando.set(otra.id);
+    try {
+      await this.acceso.cerrarSesion(otra.id);
+      this.avisos.exito(`Sesión cerrada · ${otra.dispositivo}`);
+    } catch (error) {
+      this.avisos.error(error);
+    } finally {
+      this.cerrando.set(null);
+      await this.cargarSesiones();
+    }
   }
 
   /** Cambiar un correo ya confirmado obliga a confirmarlo de nuevo: se pregunta antes. */
@@ -144,6 +174,15 @@ export class MiCuenta {
   private async cargar(): Promise<void> {
     try {
       this.mostrar(await this.acceso.miCuenta());
+    } catch (error) {
+      this.avisos.error(error);
+    }
+    await this.cargarSesiones();
+  }
+
+  private async cargarSesiones(): Promise<void> {
+    try {
+      this.sesiones.set(await this.acceso.misSesiones());
     } catch (error) {
       this.avisos.error(error);
     }

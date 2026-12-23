@@ -47,7 +47,8 @@ Todo empieza en una sola pantalla de acceso con tres modos: Ingresar, Crear cuen
 - **El código del correo** vence a los 15 minutos, admite 5 intentos y se puede pedir de nuevo.
 - **Quien no tiene correo confirmado** no puede recuperar su contraseña por su cuenta: se la pone recepción desde la ficha del atleta.
 - **Si recepción ya había habilitado el documento**, la cuenta nueva se une a ese registro y conserva sus planes. Si no, la persona entra como atleta sin plan, y recepción se lo asigna.
-- **Al cambiar la contraseña o cerrar sesión en todas partes**, se cierran todas las sesiones abiertas de esa persona.
+- **Cerrar sesión** desde el menú pregunta antes y cierra solo ese dispositivo. **Cerrar todas**, en Mi cuenta, o cambiar la contraseña cierran todas las sesiones de esa persona.
+- **La sesión no vence:** se queda abierta hasta cerrarla. Si se configura un límite de días sin uso, se cierra sola pasado ese tiempo (nunca en el televisor).
 
 Página de inicio según el rol: el atleta y el coach llegan al Calendario; el staff y el administrador, al Dashboard; el televisor, a su pantalla.
 
@@ -177,7 +178,7 @@ El atleta tiene tres pantallas: Calendario, Mis reservas y Mi cuenta. Arriba de 
 - **Reglas al reservar:** solo días dentro de la vigencia de su plan, con clases disponibles y cupo. El plan Regular sirve de lunes a viernes; el de fin de semana, para sábados, domingos y feriados.
 - **Reglas al cancelar:** el botón Cancelar aparece solo mientras la clase no ha empezado y no tiene la asistencia marcada, y se apaga solo cuando empieza aunque la página siga abierta. Si ya asistió, la clase dice "Asistió"; si ya empezó o pasó, no se puede cancelar.
 - **Mis reservas:** las próximas clases (con Cancelar cuando todavía se puede) y el historial, con filtro por fechas y por Asistió / No asistió.
-- **Mi cuenta:** se abre al tocar su nombre o su avatar. Muestra su perfil y sus planes, y deja cambiar el celular, el correo (con código de confirmación) y la contraseña, o cerrar todas sus sesiones.
+- **Mi cuenta:** se abre al tocar su nombre o su avatar. Muestra su perfil y sus planes, y deja cambiar el celular, el correo (con código de confirmación) y la contraseña. En **Tus sesiones abiertas** ve en qué dispositivos ingresó, con su último uso, y puede cerrar cualquiera o todas.
 
 ![Calendario semanal del atleta](capturas/04-atleta-calendario-escritorio.png)
 
