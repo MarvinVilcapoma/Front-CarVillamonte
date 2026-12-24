@@ -140,7 +140,7 @@ export class MiCuenta {
   /** Por ejemplo, la de un celular perdido: ese dispositivo tendrá que volver a ingresar. */
   protected async cerrarSesion(otra: SesionAbiertaDto): Promise<void> {
     const si = await this.confirmaciones.preguntar('¿Cerrar esta sesión?',
-      `${otra.dispositivo} tendrá que volver a ingresar con tu documento y contraseña.`, { aceptar: 'Sí, cerrarla', peligro: true });
+      `${otra.dispositivo} tendrá que volver a ingresar con tu contraseña.`, { aceptar: 'Sí, cerrarla', peligro: true });
     if (!si) return;
     this.cerrando.set(otra.id);
     try {

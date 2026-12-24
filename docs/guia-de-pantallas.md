@@ -39,7 +39,7 @@ Todo empieza en una sola pantalla de acceso con tres modos: Ingresar, Crear cuen
 
 | Pantalla | Qué pide | Qué pasa después |
 |---|---|---|
-| Ingresar | Documento y contraseña | Entra a su página de inicio según su rol |
+| Ingresar | Documento o usuario, y contraseña | Entra a su página de inicio según su rol |
 | Ingresar (televisor) | Usuario del televisor (por ejemplo, `tv-sala`) y contraseña | Abre directamente la pantalla del televisor |
 | Crear cuenta | Documento, nombre, correo, celular opcional y la contraseña dos veces | Llega un código de 6 dígitos al correo; al escribirlo, la cuenta queda creada y la sesión iniciada |
 | Olvidé mi contraseña | Documento | Llega un código al correo confirmado; con él se pone una contraseña nueva |
@@ -91,8 +91,8 @@ Cómo se usa el aplicativo de principio a fin, en el orden en que pasa en el loc
 
 ### 1. Puesta en marcha (una sola vez)
 
-1. **Quien instala la API** configura el primer administrador (`PrimerAdmin:Documento` y `PrimerAdmin:Clave`). Al arrancar, la API lo crea si todavía no hay ningún administrador.
-2. **El administrador** ingresa con ese documento y, en **Gestor de usuarios**, crea al personal: staff, coaches y la cuenta del televisor (por ejemplo, `tv-sala`). Conviene crear desde ya un segundo administrador (ver [huecos](#huecos-encontrados)).
+1. **Quien instala la API** configura el primer administrador: `PrimerAdmin:Clave` y su documento (`PrimerAdmin:Documento`), un usuario (`PrimerAdmin:Usuario`) o los dos. Al arrancar, la API lo crea si todavía no hay ningún administrador.
+2. **El administrador** ingresa con ese documento y, en **Gestor de usuarios**, crea al personal: staff, coaches y la cuenta del televisor (por ejemplo, `tv-sala`). Conviene crear desde ya un segundo administrador: si uno olvida su contraseña, el otro le pone una nueva (ver [Recuperar el acceso](#9-recuperar-el-acceso)).
 3. **El administrador**, en **Configuración**, revisa los feriados del año (los nacionales ya vienen cargados), agrega los días con horario especial y escribe las frases del televisor.
 4. **Recepción**, en **Planes y precios**, arma el catálogo: nombre, tipo (Lunes a viernes o Fin de semana), clases, semanas y precio.
 5. **Recepción**, en **Gestión de clases**, pulsa **Generar horario**: elige los días, el primer y el último ingreso, cada cuántos minutos entra un grupo, el coach y el cupo. Los turnos sueltos se agregan con **Nuevo turno**.
@@ -161,8 +161,8 @@ Si un cambio cancelaría reservas (por ejemplo, congelar días que ya tenía res
 |---|---|
 | Atleta o coach con correo confirmado | **Olvidé mi contraseña** en la pantalla de acceso: le llega un código y pone una nueva |
 | Atleta o coach sin correo confirmado | Recepción le pone una nueva desde su panel de membresía (atleta) o el administrador desde el Gestor (coach) |
-| Staff, otro administrador o el televisor | El administrador le pone una nueva en el **Gestor de usuarios** |
-| El único administrador | No hay salida desde el aplicativo (ver [huecos](#huecos-encontrados)) |
+| Staff, otro administrador o el televisor | El administrador le pone una nueva en el **Gestor de usuarios**. Si usan "Olvidé mi contraseña", el mensaje les dice que contacten con el administrador o con soporte |
+| El único administrador | No hay salida desde el aplicativo: quien administra el servidor pone `PrimerAdmin:RestablecerClave = true` con su usuario (o documento) y una clave nueva, y reinicia la API. Luego quita esos valores y el administrador cambia la clave en **Mi cuenta** |
 
 ### 10. Dar de baja
 
@@ -208,7 +208,7 @@ Recepción trabaja en cinco pantallas, más el Calendario, donde puede abrir cua
 | Atletas (clientes) | Habilitar un documento, asignar planes, sumar una clase extra, corregir, congelar o quitar un plan ya asignado y poner la contraseña de quien no tiene correo. Un plan nuevo del mismo tipo se propone para empezar cuando termina el actual. Con el botón de calendario, abrir la ficha del atleta: reservar o cancelar por él, sus planes de siempre y su historial |
 | Planes y precios | Crear, editar y desactivar los planes del catálogo |
 
-- **Habilitar un documento:** con DNI, el nombre se completa solo desde RENIEC. Luego se elige el plan con tarjetas agrupadas en Lunes a viernes y Fin de semana; la fecha de vencimiento se calcula sola.
+- **Habilitar un documento:** con DNI, el nombre se completa solo desde RENIEC. Luego se elige el plan en una lista agrupada en Lunes a viernes y Fin de semana: uno de cada grupo, o los dos, y se quita tocándolo de nuevo. Abajo, cada plan elegido tiene su propio inicio (el de fin de semana puede empezar otro día) y su vencimiento, que se calcula solo; con dos planes, el total.
 - **Generar horario:** se eligen los días, el primer y el último ingreso, cada cuántos minutos entra un grupo (30, 45 o 60), el coach y el cupo. Cada clase dura 80 minutos, según la configuración del local.
 - **Ficha del atleta:** en Atletas, el botón de calendario de cada fila abre su ficha. Arriba, desde cuándo es atleta ("Atleta desde el 12 mar 2026 · hace 9 meses"), sus planes y las clases que le quedan. En **Reservar** se elige el día y aparecen los turnos como los ve el atleta: Reservar, Cancelar o el motivo por el que no se puede (lleno, sin clases, fuera de vigencia…). **Próximas** lista sus reservas que vienen, con Cancelar, y **Historial**, todas, con asistió, no asistió o cancelada. **Planes** muestra todos los que tuvo, también los vencidos y quitados, con sus fechas, clases usadas, precio y cuándo se asignó. De un atleta quitado se ven Planes e Historial.
 - **Planes y precios:** todo el staff y los administradores los gestionan; no hace falta un permiso aparte. Cambiar un precio solo afecta a las próximas asignaciones.
@@ -228,7 +228,7 @@ Recepción trabaja en cinco pantallas, más el Calendario, donde puede abrir cua
 
 ![Habilitar documento con plan](capturas/10-staff-atletas-habilitar-escritorio.png)
 
-*Atletas: habilitar un documento y elegir su plan con tarjetas.*
+*Atletas: habilitar un documento con un plan regular y uno de fin de semana.*
 
 ![Planes y precios](capturas/11-staff-planes-escritorio.png)
 
@@ -313,12 +313,12 @@ Revisión del 22 de diciembre de 2026, recorriendo cada flujo de punta a punta e
 
 | N.º | Hueco | Qué pasa hoy | Propuesta |
 |---|---|---|---|
-| 1 | **El único administrador olvida su contraseña** | "Olvidé mi contraseña" es solo para atletas y coaches, y el arranque de la API solo crea un administrador si no hay ninguno: queda sin acceso | Tener siempre dos administradores. Si se quiere una salida técnica, que la API restablezca la clave del primer administrador con una opción de configuración |
-| 2 | **"Olvidé mi contraseña" con un documento del personal** | Al staff o a un administrador le responde "Tu documento no está en la lista del CAR", que no es cierto | Responder "Pide al administrador que te ponga una contraseña nueva" |
-| 3 | **Corregir el nombre o el documento de un atleta** | La API lo permite (staff el nombre, administrador también el documento), pero no hay pantalla: el Gestor solo lista al personal | Agregarlo en la ficha del atleta |
-| 4 | **Aviso al atleta** si su turno cambia de hora o se cancela | Solo se entera si tiene la app abierta | Correo, WhatsApp o notificación (F13 en PENDIENTES) |
-| 5 | **El atleta no ve los planes y precios** | La tarjeta "Sin plan de fin de semana" solo dice "Pídelo en recepción" | Lista de planes para el atleta (F10 en PENDIENTES) |
-| 6 | **Correo sin autorizar en Brevo** | Si el correo no sale, nadie puede crear su cuenta solo ni recuperar su contraseña | Autorizar las IP en Brevo antes de abrir al público. Mientras tanto, recepción pone la contraseña |
+| 1 | **Corregir el nombre o el documento de un atleta** | La API lo permite (staff el nombre, administrador también el documento), pero no hay pantalla: el Gestor solo lista al personal | Agregarlo en la ficha del atleta |
+| 2 | **Aviso al atleta** si su turno cambia de hora o se cancela | Solo se entera si tiene la app abierta | Correo, WhatsApp o notificación (F13 en PENDIENTES) |
+| 3 | **El atleta no ve los planes y precios** | La tarjeta "Sin plan de fin de semana" solo dice "Pídelo en recepción" | Lista de planes para el atleta (F10 en PENDIENTES) |
+| 4 | **Correo sin autorizar en Brevo** | Si el correo no sale, nadie puede crear su cuenta solo ni recuperar su contraseña | Autorizar las IP en Brevo antes de abrir al público. Mientras tanto, recepción pone la contraseña |
+
+Resuelto el 24 de diciembre: el único administrador que olvida su contraseña la recupera con `PrimerAdmin:RestablecerClave` en la configuración del servidor, y "Olvidé mi contraseña" le dice al personal (staff, administradores) que contacte con el administrador o con soporte, aunque escriba su usuario.
 
 Resuelto el 22 de diciembre: un plan asignado por error ya se corrige, se congela o se quita desde el panel de Membresía ([paso 7 bis](#7-bis-corregir-congelar-o-quitar-un-plan)).
 

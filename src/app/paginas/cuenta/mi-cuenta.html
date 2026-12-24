@@ -150,9 +150,8 @@
             <span class="icono dispositivo">{{ icono(s.dispositivo) }}</span>
             <div class="detalle">
               <strong>{{ s.dispositivo }}@if (s.esEsta) { <span class="insignia oro">Este dispositivo</span> }</strong>
-              <small>
-                {{ s.esEsta ? 'En uso ahora' : 'Último uso: ' + relativo(s.ultimoUso) }} · Ingresó: {{ relativo(s.inicio) }}@if (s.ultimaIp) { · IP {{ s.ultimaIp }} }
-              </small>
+              <small>{{ s.esEsta ? 'En uso ahora' : 'Último uso: ' + relativo(s.ultimoUso) }} · Ingresó: {{ relativo(s.inicio) }}</small>
+              @if (s.ultimaIp) { <small class="ip">IP {{ s.ultimaIp }}</small> }
             </div>
             @if (!s.esEsta) {
               <button class="boton-icono" type="button" [disabled]="cerrando() === s.id" (click)="cerrarSesion(s)"

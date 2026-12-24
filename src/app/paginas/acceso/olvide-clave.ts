@@ -6,7 +6,6 @@ import { CodigoEnviadoDto } from '../../core/modelos/tipos';
 import { Sesion } from '../../core/sesion/sesion';
 import { Avisos } from '../../core/ui/avisos';
 import { Envio } from '../../core/ui/envio';
-import { limpiarDocumento } from '../../core/utiles/textos';
 
 /** Olvidé mi contraseña: código al correo confirmado y contraseña nueva. */
 @Component({
@@ -39,7 +38,8 @@ export class OlvideClave {
   private readonly avisos = inject(Avisos);
   protected readonly envio = new Envio();
   protected readonly enviado = signal<CodigoEnviadoDto | null>(null);
-  protected readonly limpiar = limpiarDocumento;
+  /** Sin espacios. No quita puntos ni guiones: el personal puede escribir su usuario y recibir el aviso de su rol. */
+  protected readonly limpiar = (texto: string) => texto.replace(/\s/g, '').slice(0, 50);
   protected documento = '';
   protected codigo = '';
   protected clave = '';

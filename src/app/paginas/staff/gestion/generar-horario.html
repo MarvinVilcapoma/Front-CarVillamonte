@@ -18,8 +18,8 @@
   </div>
 
   <div class="fila-campos">
-    <label class="etiqueta">Primer ingreso<input class="campo" type="time" step="1800" [ngModel]="desde()" (ngModelChange)="desde.set($event)"></label>
-    <label class="etiqueta">Último ingreso<input class="campo" type="time" step="1800" [ngModel]="hasta()" (ngModelChange)="hasta.set($event)"></label>
+    <label class="etiqueta">Primer ingreso<app-campo-hora [min]="config().primerIngreso.slice(0, 5)" [max]="config().ultimoIngreso.slice(0, 5)" [ngModel]="desde()" (ngModelChange)="desde.set($event)" /></label>
+    <label class="etiqueta">Último ingreso<app-campo-hora [min]="config().primerIngreso.slice(0, 5)" [max]="config().ultimoIngreso.slice(0, 5)" [ngModel]="hasta()" (ngModelChange)="hasta.set($event)" /></label>
   </div>
 
   <div class="bloque">

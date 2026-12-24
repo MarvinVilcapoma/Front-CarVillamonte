@@ -1,5 +1,6 @@
 import { Component, OnInit, computed, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { CampoHora } from '../../../compartido/campo-hora/campo-hora';
 import { PanelLateral } from '../../../compartido/panel-lateral/panel-lateral';
 import { ConfiguracionDatos } from '../../../core/datos/configuracion.datos';
 import { FeriadoDto, GuardarFeriadoRequest } from '../../../core/modelos/tipos';
@@ -17,7 +18,7 @@ type Atencion = 'cerrado' | 'hasta' | 'normal';
  */
 @Component({
   selector: 'app-formulario-feriado',
-  imports: [FormsModule, PanelLateral],
+  imports: [FormsModule, PanelLateral, CampoHora],
   template: `
     <app-panel-lateral [titulo]="feriado() ? 'Editar día' : 'Nuevo día'" [subtitulo]="feriado() ? fechaCorta(feriado()!.fecha) : 'Feriado o día con horario especial'" (cerrar)="cerrar.emit()">
       <label class="etiqueta">Nombre<input class="campo" name="nombre" [(ngModel)]="nombre" maxlength="100" placeholder="Ej. Aniversario del local"></label>
@@ -52,7 +53,7 @@ type Atencion = 'cerrado' | 'hasta' | 'normal';
         </div>
       </div>
       @if (atencion() === 'hasta') {
-        <label class="etiqueta">Atiende hasta las<input class="campo" type="time" name="cierraA" [(ngModel)]="cierraA"></label>
+        <label class="etiqueta">Atiende hasta las<app-campo-hora name="cierraA" [(ngModel)]="cierraA" /></label>
       }
       <div class="resaltado"><span class="texto-claro">{{ efecto() }}</span></div>
 

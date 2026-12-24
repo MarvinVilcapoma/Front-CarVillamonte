@@ -38,17 +38,18 @@
       <div class="membresia">
         <div class="cabecera-planes">
           <span class="etiqueta-texto">Membresía</span>
-          <button type="button" class="pildora" [class.activo]="!planId()" (click)="planId.set('')">Sin plan por ahora</button>
+          <span class="nota">Opcional · uno de cada tipo</span>
         </div>
         @for (grupo of gruposPlan(); track grupo.tipo) {
           <div class="grupo" role="radiogroup" [attr.aria-label]="grupo.titulo">
             <span class="rotulo">{{ grupo.titulo }}</span>
             <div class="planes">
               @for (plan of grupo.planes; track plan.id) {
-                <button type="button" class="plan" role="radio" [title]="plan.clases + ' clases en ' + plural(plan.semanas, 'semana')" [attr.aria-checked]="plan.id === planId()" [class.activo]="plan.id === planId()" (click)="planId.set(plan.id)">
-                  <span class="plan-cabeza"><strong>{{ plan.nombre }}</strong><span class="precio">{{ soles(plan.precio) }}</span></span>
-                  <span class="plan-detalle">{{ plan.clases }} clases · {{ plan.semanas }} sem.</span>
-                  <span class="plan-detalle tenue-plan">{{ soles(plan.precioPorClase) }} por clase</span>
+                <button type="button" class="plan" role="radio" [attr.aria-checked]="estaElegido(plan)" [class.activo]="estaElegido(plan)"
+                  [title]="estaElegido(plan) ? 'Tócalo de nuevo para quitarlo' : soles(plan.precioPorClase) + ' por clase'" (click)="alternar(plan)">
+                  <span class="marca"><span class="icono">check</span></span>
+                  <span class="datos-plan"><strong>{{ plan.nombre }}</strong><small>{{ plan.clases }} clases · {{ plural(plan.semanas, 'semana') }}</small></span>
+                  <span class="precio">{{ soles(plan.precio) }}</span>
                 </button>
               }
             </div>
@@ -57,15 +58,28 @@
           <div class="tenue aviso">No hay planes activos. Créalos en “Planes y precios”.</div>
         }
       </div>
-      @if (planElegido(); as plan) {
+      @if (planesElegidos().length) {
         <div class="vigencia">
-          <label class="etiqueta">Inicio<input class="campo" type="date" name="inicio" [ngModel]="inicio()" (ngModelChange)="inicio.set($event)"></label>
-          <div class="etiqueta">Vence<div class="vence">{{ vence() }}</div></div>
-          <div class="resumen-plan">
-            <span class="icono">event_available</span>
-            <span><strong>{{ plan.nombre }}</strong> · {{ plan.tipo === 'Regular' ? 'de lunes a viernes' : 'sábados, domingos y feriados' }} · unas {{ porSemana(plan) }} clases por semana</span>
-          </div>
+          <ul class="resumen">
+            @for (plan of planesElegidos(); track plan.id) {
+              <li>
+                <div class="cabeza">
+                  <span class="icono">event_available</span>
+                  <span class="texto"><strong>{{ plan.nombre }}</strong><small>{{ dias(plan) }} · {{ porSemana(plan) }}</small></span>
+                  <span class="importe">{{ soles(plan.precio) }}</span>
+                </div>
+                <div class="fechas">
+                  <label class="etiqueta">Inicio<input class="campo" type="date" [ngModel]="inicioDe(plan)" (ngModelChange)="cambiarInicio(plan, $event)"></label>
+                  <div class="etiqueta">Vence<div class="vence">{{ venceDe(plan) }}</div></div>
+                </div>
+                @if (empiezaOtroDia(plan); as dia) { <small class="aviso-inicio">Empieza a contar el {{ dia }}, el primer día que vale para este plan.</small> }
+              </li>
+            }
+          </ul>
+          @if (planesElegidos().length > 1) { <div class="total"><span>Total</span><strong>{{ soles(total()) }}</strong></div> }
         </div>
+      } @else if (gruposPlan().length) {
+        <div class="tenue sin-plan">Sin plan, queda en la lista y se le asigna uno después desde Membresía.</div>
       }
       <button class="boton-oro boton-ancho" type="button" [disabled]="envio.ocupado()" (click)="habilitar()">{{ envio.ocupado() ? 'Agregando…' : 'Agregar a la lista' }}</button>
     </div>

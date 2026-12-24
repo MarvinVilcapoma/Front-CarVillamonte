@@ -102,7 +102,7 @@ export interface ConsultaDocumentoDto {
   documento: string; tipoDocumento: TipoDocumento; encontrado: boolean; nombre: string | null; atletaId: string | null;
 }
 export interface HabilitarAtletaRequest {
-  documento: string; tipoDocumento: TipoDocumento | null; nombreCompleto: string; planId: string | null; fechaInicio: string | null;
+  documento: string; tipoDocumento: TipoDocumento | null; nombreCompleto: string; planes: { planId: string; fechaInicio: string }[];
 }
 /** siguientes: los demás planes que aún cuentan (otro del mismo tipo que empieza al terminar el actual), por fecha de inicio. */
 export interface MisPlanesDto { regular: MembresiaDto | null; finDeSemana: MembresiaDto | null; siguientes: MembresiaDto[]; }

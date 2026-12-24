@@ -32,14 +32,16 @@
 
   <div class="bloque">
     <span class="tenue pequeno">{{ tipo() === 'Regular' ? 'Asignar plan regular · la vigencia cuenta solo días hábiles' : 'Asignar plan fin de semana · sáb, dom y feriados con profesor' }}</span>
-    @for (plan of opciones(); track plan.id) {
-      <button type="button" class="plan" [class.activo]="plan.id === elegido()?.id" (click)="planId.set(plan.id)">
-        <span><strong>{{ plan.nombre }}</strong><span class="desc">{{ plan.clases }} clases · {{ plan.semanas }} semanas</span></span>
-        <span class="titulo precio">{{ soles(plan.precio) }}</span>
-      </button>
-    } @empty {
-      <div class="vacio">No hay planes de este tipo. Créalos en “Planes y precios”.</div>
-    }
+    <div class="opciones">
+      @for (plan of opciones(); track plan.id) {
+        <button type="button" class="plan" [class.activo]="plan.id === elegido()?.id" (click)="planId.set(plan.id)">
+          <span><strong>{{ plan.nombre }}</strong><span class="desc">{{ plan.clases }} clases · {{ plan.semanas }} semanas</span></span>
+          <span class="titulo precio">{{ soles(plan.precio) }}</span>
+        </button>
+      } @empty {
+        <div class="vacio">No hay planes de este tipo. Créalos en “Planes y precios”.</div>
+      }
+    </div>
   </div>
 
   <div class="fila-campos">

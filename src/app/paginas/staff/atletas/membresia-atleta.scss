@@ -6,6 +6,11 @@
 .barra.gruesa { height: 8px; }
 .siguiente { display: flex; align-items: center; gap: 8px; padding-top: 8px; border-top: 1px solid #232323; font-size: 12px; color: #9a9a9a; .icono { font-size: 18px; color: var(--oro); } }
 .bloque { display: flex; flex-direction: column; gap: 8px; }
+/* Con muchos planes se ven unos cinco y el resto se desplaza por dentro: la vigencia y el botón no se alejan. */
+.opciones {
+  display: flex; flex-direction: column; gap: 8px; max-height: 340px; overflow-y: auto; overscroll-behavior: contain;
+  padding: 2px; margin: -2px; /* que el borde de enfoque no se corte */
+}
 .plan {
   padding: 12px 14px; border-radius: 12px; border: 1px solid var(--borde-2); background: var(--campo); text-align: left;
   display: flex; align-items: center; justify-content: space-between; gap: 10px;

@@ -60,6 +60,15 @@ Qué tiene cada pantalla, quién la ve, qué endpoints usa y qué eventos de tie
   - Reservas, asistencias y cambios de horario.
   - En Mis reservas, una clase pasa sola a "En curso" y, al terminar, al historial.
 
+## Campo de hora
+
+`compartido/campo-hora/campo-hora.ts`. Reemplaza al `<input type="time">` del navegador, que cambiaba de aspecto en cada equipo y podía mostrar "a. m." y "p. m.".
+
+- Se ve como los demás campos: reloj dorado y la hora en formato de 24 horas (`06:00`). Vacío muestra `--:--`.
+- Al tocarlo abre un panel con dos columnas, Hora y Min, con lo elegido en dorado. Al elegir la hora sigue abierto; al elegir los minutos se cierra. También se cierra con Escape, al tocar fuera o al desplazar la pantalla.
+- Solo ofrece las horas entre `min` y `max`, y los minutos de 5 en 5 (`paso`). Si la hora guardada no cae en el paso (por ejemplo, 07:07), igual aparece.
+- Funciona con `ngModel` y guarda `"HH:mm"`. Se usa en Nuevo turno y Generar horario (del primer al último ingreso de la configuración) y en "Atiende hasta las" de Feriados.
+
 ## Confirmaciones y listas largas
 
 - **Confirmación antes de actuar.** Cada botón que cambia algo pregunta primero en un diálogo (`Confirmaciones`, botones "Volver" y "Sí, …"):
@@ -122,9 +131,9 @@ Cada aviso de SignalR actualiza solo lo que cambió:
 
 | Vista | Qué hace | Endpoints |
 |---|---|---|
-| Ingresar | Documento (o usuario del televisor) y contraseña | `POST /api/auth/ingresar` |
+| Ingresar | Documento (o usuario del televisor o del administrador) y contraseña | `POST /api/auth/ingresar` |
 | Crear cuenta | Documento, tipo, correo, celular y contraseña. Luego, el código que llega al correo (que se muestra oculto, `**********ail.com`) y se puede reenviar con cuenta regresiva | `POST /api/auth/crear-cuenta`, `POST /api/auth/confirmar-correo`, reenviar |
-| ¿Olvidaste tu contraseña? | Pide un código al correo confirmado (se muestra oculto) y con él pone una contraseña nueva. Sin correo, recepción le pone una | `POST /api/auth/olvide-clave`, `POST /api/auth/restablecer-clave` |
+| ¿Olvidaste tu contraseña? | Pide un código al correo confirmado (se muestra oculto) y con él pone una contraseña nueva. Sin correo, recepción le pone una. Pedir el código no cambia la contraseña actual. A staff y administradores les dice que contacten con el administrador o con soporte | `POST /api/auth/olvide-clave`, `POST /api/auth/restablecer-clave` |
 
 Al ingresar, cada rol va a su inicio: el televisor a `/tv`, el staff a `/dashboard` y los demás a `/calendario`.
 
@@ -163,9 +172,9 @@ Al ingresar, cada rol va a su inicio: el televisor a `/tv`, el staff a `/dashboa
 - **Perfil:** iniciales, nombre, documento (o usuario), sus roles y dos fichas de estado: correo (confirmado, por confirmar o sin correo, en rojo si falta) y celular.
 - **Mis planes** (solo atletas): las mismas tarjetas de plan del calendario, desde el almacén `MisPlanes`, con enlace a Mis reservas. Se actualizan en tiempo real con `MisReservasCambiaron` (lo escucha el aviso de plan del marco).
 - **Datos de contacto:** correo y celular (opcional). "Guardar datos" se activa solo si algo cambió; "Deshacer" vuelve a lo guardado. Cambiar un correo ya confirmado pide confirmación, porque hay que volver a confirmarlo. Si el correo falta confirmar, el código de 6 dígitos se escribe ahí mismo y se puede reenviar.
-- **Las dos tarjetas** (contacto y contraseña) tienen la misma altura, sin huecos. En el celular, las fichas de correo y celular van lado a lado.
+- **Las dos tarjetas** (contacto y contraseña) tienen la misma altura, sin huecos, y sus botones ("Guardar datos" y "Cambiar contraseña") van al pie, a la misma altura. En el celular, las fichas de correo y celular van lado a lado.
 - **Contraseña:** actual, y nueva y repetida lado a lado, con un botón para verlas y los requisitos en una línea (mínimo 6 caracteres, distinta de la actual, las dos coinciden). El botón se activa cuando se cumplen y pide confirmación; al cambiarla se guarda la sesión nueva que devuelve la API.
-- **Tus sesiones abiertas** (tarjeta de ancho completo): una fila por dispositivo, con un ícono según sea celular, tablet o computadora, "Este dispositivo" en dorado, el último uso ("Hace 12 min", "Ayer, 21:40", con `momentoRelativo` de `core/utiles/fechas.ts`), cuándo ingresó y la IP. Las demás tienen un botón para cerrarlas, con confirmación. Abajo, "Cerrar todas", también con confirmación, cierra todas, esta incluida.
+- **Tus sesiones abiertas** (tarjeta de ancho completo): una fila por dispositivo, con un ícono según sea celular, tablet o computadora, "Este dispositivo" en dorado, el último uso ("Hace 12 min", "Ayer, 21:40", con `momentoRelativo` de `core/utiles/fechas.ts`) y cuándo ingresó; debajo, en su propia línea, la IP. Las demás tienen un botón para cerrarlas, con confirmación. Abajo, "Cerrar todas", también con confirmación, cierra todas, esta incluida.
 - **Endpoints:** `GET/PUT /api/mi-cuenta`, confirmación de correo, cambio de contraseña, `GET /api/mi-cuenta/sesiones`, `POST /api/mi-cuenta/sesiones/{id}/cerrar`, `POST /api/auth/salir-de-todas` y `GET /api/mis-reservas/planes` (atletas).
 
 ## Dashboard — `/dashboard`
@@ -204,7 +213,7 @@ Dos pestañas: **Hoy** y **Reportes por fechas**.
 
 - **Semana y día:** chips de los días de la semana con flechas, y la tabla de turnos del día elegido: horario, coach, cupo máximo, reservas, estado y "Editar".
 - **Nuevo turno / Editar** (panel lateral, `formulario-turno.ts`):
-  - Campos: hora de inicio, coach (o circuito sin profesor), cupo máximo y descripción opcional (hasta 200 caracteres, por ejemplo "Movilidad y core").
+  - Campos: hora de inicio (con el [campo de hora](#campo-de-hora), solo dentro del horario de ingreso), coach (o circuito sin profesor), cupo máximo y descripción opcional (hasta 200 caracteres, por ejemplo "Movilidad y core").
   - "Desactivar" pide confirmación; si hay reservas, la API avisa cuántas se cancelan.
 - **Generar horario** (panel lateral, `generar-horario.*`):
   - Días (con atajos lun-vie, sábado, todos), primer y último ingreso, cada cuántos minutos, coach, cupo por turno, descripción opcional para todas las clases, cuántas semanas repetir y si reemplaza lo existente.
@@ -222,8 +231,10 @@ Dos pestañas: **Hoy** y **Reportes por fechas**.
   - Se busca el documento. Con DNI, el nombre se completa solo; si no se encuentra, se escribe a mano.
   - Si el documento ya es de un atleta habilitado, muestra "Ya está en la lista" con "Ver atleta", que abre su panel de membresía aunque no esté entre las filas cargadas.
   - Luego se eligen tipo de documento, membresía e inicio; el vencimiento se calcula con la API.
-  - La membresía se elige con tarjetas, en dos grupos: "Lunes a viernes" y "Fin de semana y feriados", de la más barata a la más cara. Cada una muestra el nombre, el precio, las clases, las semanas y el precio por clase. "Sin plan por ahora" es una píldora junto al título y viene elegida.
-  - Al elegir un plan aparecen el inicio y el vencimiento, y una línea con sus días y cuántas clases por semana da en promedio.
+  - La membresía se elige en una lista de filas livianas, en dos grupos: "Lunes a viernes" y "Fin de semana y feriados", del más barato al más caro. Cada fila muestra un círculo de selección, el nombre, las clases y semanas, y el precio; el precio por clase va en el título. Se elige como máximo uno por grupo: tocar otro lo reemplaza y tocar el elegido lo quita. Ninguno viene elegido ("Opcional · uno de cada tipo").
+  - Con muchos planes, cada grupo muestra unas seis filas y media y se desplaza por dentro: la fila cortada avisa que hay más, y el inicio y "Agregar a la lista" no se alejan.
+  - Al elegir planes aparece, por cada uno, una tarjeta pequeña con sus días, cuántas clases por semana da en promedio, su precio, su propio inicio (hoy por defecto) y su vencimiento (`GET /api/membresias/vigencia`). Si el plan empieza a contar otro día (un regular elegido para un sábado empieza el lunes), lo avisa. Con dos planes, el total. Sin ninguno, una línea avisa que se le asigna después desde Membresía.
+  - Se envía `POST /api/atletas` con `planes: [{ planId, fechaInicio }]`.
 - **Lista de atletas:**
   - Filtros Todos, Pendientes (sin cuenta), Con cuenta y Sin plan; estado Habilitados o Quitados; y búsqueda por nombre o documento.
   - Cada fila muestra plan, clases disponibles y vigencia, con la insignia "Cuenta activa" o "Pendiente".
@@ -237,7 +248,7 @@ Dos pestañas: **Hoy** y **Reportes por fechas**.
   - **Planes:** todos los que tuvo (`GET /api/atletas/{id}/membresias?estado=Todos`), del más reciente al más antiguo: nombre, tipo, estado (o "Quitado"), fechas con año, congelamiento, clases usadas y reservadas, precio y fecha de asignación. Los vencidos y quitados se ven más apagados.
   - De un atleta quitado se ven Planes e Historial. Se actualiza en vivo si el atleta reserva o cancela desde su app, o si cambian los cupos.
   - Datos: `GET /api/atletas/{id}/semana` (la semana como la ve el atleta, con la regla de cancelar de recepción), `GET /api/atletas/{id}/reservas`, `POST /api/atletas/{id}/reservas` y `PUT …/reservas/{reservaId}/desactivar`.
-- **Membresía del atleta** (panel, `membresia-atleta.*`): ningún plan viene elegido; el botón dice "Elige un plan para asignar" hasta que se elija uno. Asignar otro plan con inicio y vencimiento, "+1 clase extra", poner la contraseña de quien no tiene correo confirmado (la primera o una nueva; se la dicen en persona y la cambia en "Mi cuenta") y quitar el plan.
+- **Membresía del atleta** (panel, `membresia-atleta.*`): ningún plan viene elegido; el botón dice "Elige un plan para asignar" hasta que se elija uno. Con más de cinco planes del tipo elegido, la lista se desplaza por dentro y el inicio y el botón quedan a la vista. Asignar otro plan con inicio y vencimiento, "+1 clase extra", poner la contraseña de quien no tiene correo confirmado (la primera o una nueva; se la dicen en persona y la cambia en "Mi cuenta") y quitar el plan.
   - Debajo del plan actual se listan los que siguen del mismo tipo ("Luego: …", de `AtletaDto.siguientes`).
   - La fecha de inicio se propone al día siguiente de que termina el último plan de ese tipo ("Inicio · al terminar el actual"): dos planes del mismo tipo no se superponen y así los días se suman. Si igual se elige una fecha que se cruza, la API responde con la fecha desde la que puede empezar.
 - **Corregir, congelar o quitar un plan** (`gestionar-membresia.*`, dentro del panel de Membresía): se abre con "Corregir, congelar o quitar" bajo el plan actual, o con el botón de ajustes de un plan que sigue, y se vuelve con la flecha. Cuatro bloques:
@@ -275,6 +286,7 @@ Dos pestañas: **Hoy** y **Reportes por fechas**.
     - Al editar, el administrador corrige todo: tipo, documento y nombre, también el que vino de la consulta del DNI. Si cambia el documento, avisa que la persona ingresará con el nuevo y pide confirmación antes de guardar.
     - Nombre, celular y correo.
     - El televisor usa "Usuario del televisor" en vez de documento.
+    - Con el rol de administrador aparece además "Usuario (opcional)": puede ingresar con su documento, con ese usuario o con los dos, y basta con uno. Al quitar los roles de televisor y administrador, el usuario se borra.
   - **Contraseña:**
     - Al crear Staff, Admin o Televisor se pone la inicial.
     - Al editar se puede cambiar, y se cierran sus sesiones abiertas.

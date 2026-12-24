@@ -1,5 +1,6 @@
 import { Component, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { CampoHora } from '../../../compartido/campo-hora/campo-hora';
 import { PanelLateral } from '../../../compartido/panel-lateral/panel-lateral';
 import { TurnosDatos } from '../../../core/datos/turnos.datos';
 import { ConfiguracionTurnosDto, LARGO_DESCRIPCION_TURNO, ProfesorDto, TurnoDto } from '../../../core/modelos/tipos';
@@ -11,11 +12,11 @@ import { fechaLarga, horaCorta } from '../../../core/utiles/fechas';
 /** Crear o editar un turno. profesorId vacío es circuito libre. */
 @Component({
   selector: 'app-formulario-turno',
-  imports: [FormsModule, PanelLateral],
+  imports: [FormsModule, PanelLateral, CampoHora],
   template: `
     <app-panel-lateral [titulo]="turno() ? 'Editar turno' : 'Nuevo turno'" [subtitulo]="dia()" (cerrar)="cerrar.emit()">
       <label class="etiqueta">Hora de inicio
-        <input class="campo" type="time" name="hora" [(ngModel)]="hora" [min]="config().primerIngreso.slice(0, 5)" [max]="config().ultimoIngreso.slice(0, 5)" step="1800">
+        <app-campo-hora name="hora" [(ngModel)]="hora" [min]="config().primerIngreso.slice(0, 5)" [max]="config().ultimoIngreso.slice(0, 5)" />
       </label>
       @if (envio.campo('horaInicio'); as error) { <div class="error-texto">{{ error }}</div> }
       <label class="etiqueta">Coach

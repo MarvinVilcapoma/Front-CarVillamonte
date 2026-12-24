@@ -20,7 +20,8 @@ const CLAVE_MINIMA = 6;
 
 /**
  * Crear o editar un usuario (solo administrador): datos, roles, contraseña y estado.
- * El televisor (Pantalla) va siempre solo y entra con usuario; los demás, con su documento.
+ * El televisor (Pantalla) va siempre solo y entra con usuario; el administrador, con su documento, un usuario o los dos;
+ * los demás, con su documento.
  */
 @Component({
   selector: 'app-formulario-usuario',
@@ -61,6 +62,7 @@ export class FormularioUsuario implements OnInit {
   protected readonly esNuevo = computed(() => !this.usuario());
   protected readonly esYoMismo = computed(() => this.usuario()?.id === this.sesion.usuario()?.id);
   protected readonly esPantalla = computed(() => this.roles().includes('Pantalla'));
+  protected readonly esAdministrador = computed(() => this.roles().includes('Admin'));
   protected readonly pideClave = computed(() => this.esNuevo() && necesitaClave(this.roles()));
   /** Signal del documento escrito, para saber si al editar cambió. */
   private readonly documentoEscrito = signal('');
@@ -196,7 +198,8 @@ export class FormularioUsuario implements OnInit {
     if (!roles.length) return 'Elige al menos un rol.';
     if (this.nombre.trim().length < 3) return 'Escribe el nombre completo.';
     if (this.esPantalla() && !this.login.trim()) return 'El televisor necesita un usuario para ingresar.';
-    if (!this.esPantalla() && !this.documento) return 'Escribe el número de documento.';
+    if (this.esAdministrador() && !this.documento && !this.login.trim()) return 'Escribe el documento o un usuario para que pueda ingresar.';
+    if (!this.esPantalla() && !this.esAdministrador() && !this.documento) return 'Escribe el número de documento.';
     if (this.pideClave() && this.clave.length < CLAVE_MINIMA) return `La contraseña debe tener al menos ${CLAVE_MINIMA} caracteres.`;
     return null;
   }
@@ -206,7 +209,8 @@ export class FormularioUsuario implements OnInit {
       nombre: this.nombre.trim(),
       documento: this.esPantalla() ? null : this.documento || null,
       tipoDocumento: this.esPantalla() || !this.documento ? null : this.tipoDocumento || null,
-      login: this.esPantalla() ? this.login.trim() : this.login.trim() || null,
+      // Solo el televisor y el administrador tienen usuario: al quitar esos roles, el usuario se borra.
+      login: this.esPantalla() || this.esAdministrador() ? this.login.trim() || null : null,
       celular: this.celular.trim() || null,
       correo: this.correo.trim() || null
     };

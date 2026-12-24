@@ -16,37 +16,63 @@ h2 { font-size: 28px; }
 .aviso { font-size: 13px; }
 .membresia { display: flex; flex-direction: column; gap: 10px; }
 .cabecera-planes {
-  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap;
   .etiqueta-texto { font-size: 13px; color: var(--tenue); font-weight: 600; }
-  .pildora { height: 30px; font-size: 12px; }
+  .nota { font-size: 12px; color: var(--tenue-2); }
 }
 .grupo { display: flex; flex-direction: column; gap: 6px; .rotulo { font-size: 11px; } }
-.planes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 135px), 1fr)); gap: 8px; }
+/* Filas livianas. Con muchos planes, cada grupo muestra unas seis y media (la fila cortada avisa que hay más) y se
+   desplaza por dentro: el inicio y "Agregar a la lista" no se alejan. */
+.planes {
+  display: flex; flex-direction: column; gap: 6px;
+  max-height: 352px; overflow-y: auto; overscroll-behavior: contain;
+  padding: 2px; margin: -2px; /* que el borde de enfoque no se corte */
+}
 .plan {
-  display: flex; flex-direction: column; align-items: stretch; gap: 1px; padding: 9px 11px; text-align: left;
-  border-radius: 12px; border: 1px solid var(--borde-2); background: var(--campo); color: var(--texto);
-  transition: border-color .15s, transform .15s;
+  display: flex; align-items: center; gap: 12px; min-height: 50px; padding: 8px 12px; text-align: left; flex: none;
+  border-radius: 10px; border: 1px solid var(--borde-2); background: var(--campo); color: var(--texto);
+  transition: border-color .15s, background-color .15s;
   &:hover { border-color: var(--oro-borde); }
-  &:active { transform: scale(.98); }
-  .plan-cabeza { display: flex; flex-direction: column; }
-  strong { font-size: 14px; line-height: 1.25; }
-  .precio { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 22px; line-height: 1.1; color: var(--oro); white-space: nowrap; }
-  .plan-detalle { font-size: 12px; opacity: .85; }
-  .tenue-plan { opacity: .6; }
+  .marca {
+    width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid #4a4a4a; flex: none;
+    display: flex; align-items: center; justify-content: center; transition: background-color .15s, border-color .15s;
+    .icono { font-size: 13px; color: #0a0a0a; opacity: 0; font-weight: 700; }
+  }
+  .datos-plan {
+    flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px;
+    strong { font-size: 14px; line-height: 1.25; }
+    small { font-size: 12px; color: var(--tenue); }
+  }
+  .precio { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 19px; color: var(--texto-2); white-space: nowrap; }
   &.activo {
-    background: var(--degradado-oro); color: #0a0a0a; border-color: transparent;
-    .precio { color: #0a0a0a; }
+    border-color: var(--oro-borde); background: rgba(201, 162, 39, 0.10);
+    .marca { background: var(--oro); border-color: var(--oro); .icono { opacity: 1; } }
+    .precio { color: var(--oro); }
   }
 }
-.vigencia {
-  display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
-  .resumen-plan {
-    grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--texto-2);
-    .icono { font-size: 18px; color: var(--oro); }
+.sin-plan { font-size: 12px; }
+.vigencia { display: flex; flex-direction: column; gap: 10px; padding-top: 12px; border-top: 1px solid rgba(242, 210, 122, 0.18); }
+/* Cada plan elegido con su inicio y su vencimiento: el de fin de semana puede empezar otro día. */
+.resumen {
+  list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px;
+  li {
+    display: flex; flex-direction: column; gap: 10px; padding: 10px 12px; border-radius: 10px;
+    border: 1px solid var(--borde-2); background: rgba(0, 0, 0, 0.25);
   }
+  .cabeza { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; color: var(--texto-2); }
+  .cabeza > .icono { font-size: 18px; color: var(--oro); }
+  .texto { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; strong { color: var(--texto); } small { font-size: 12px; color: var(--tenue); } }
+  .importe { font-weight: 700; color: var(--texto); white-space: nowrap; }
+  .fechas { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .aviso-inicio { font-size: 12px; color: var(--tenue); }
 }
 .vence {
   height: 46px; display: flex; align-items: center; padding: 0 12px; border-radius: 10px; border: 1px solid rgba(242, 210, 122, 0.35);
   background: rgba(201, 162, 39, 0.06); color: var(--oro); font-weight: 700; font-size: 15px;
+}
+.total {
+  display: flex; justify-content: space-between; align-items: baseline; padding-top: 8px; border-top: 1px dashed var(--borde-2);
+  font-size: 13px; color: var(--tenue);
+  strong { font-family: 'Barlow Condensed', sans-serif; font-size: 20px; color: var(--oro); }
 }
 .ya-esta { gap: 8px; font-size: 14px; .boton-linea-oro { align-self: flex-start; } }

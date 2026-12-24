@@ -32,6 +32,11 @@
       </div>
       @if (cambiaDocumento()) { <div class="nota">Desde que guardes, {{ nombre.split(' ')[0] || 'la persona' }} ingresará con el documento nuevo.</div> }
       @if (envio.campo('documento'); as error) { <div class="error-texto">{{ error }}</div> }
+      @if (esAdministrador()) {
+        <label class="etiqueta">Usuario (opcional)<input class="campo" name="login" [(ngModel)]="login" placeholder="Ej.: admin.car" autocomplete="off"></label>
+        <div class="nota">Un administrador puede ingresar con su documento, con este usuario o con los dos. Basta con uno.</div>
+        @if (envio.campo('login'); as error) { <div class="error-texto">{{ error }}</div> }
+      }
     }
     <label class="etiqueta">Nombre completo
       <input class="campo" name="nombre" [(ngModel)]="nombre" [disabled]="nombreBloqueado()" [title]="nombreBloqueado() ? 'Viene de RENIEC: se guarda tal cual' : ''" [placeholder]="consultando() ? 'Buscando en RENIEC…' : 'Nombres y apellidos'">

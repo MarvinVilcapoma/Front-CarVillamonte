@@ -1,5 +1,6 @@
 import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { CampoHora } from '../../../compartido/campo-hora/campo-hora';
 import { PanelLateral } from '../../../compartido/panel-lateral/panel-lateral';
 import { TurnosDatos } from '../../../core/datos/turnos.datos';
 import { ConfiguracionTurnosDto, DiaSemana, LARGO_DESCRIPCION_TURNO, ProfesorDto } from '../../../core/modelos/tipos';
@@ -14,7 +15,7 @@ const DIAS_API: DiaSemana[] = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Fr
 /** Crea los turnos de varios días y semanas de una vez. */
 @Component({
   selector: 'app-generar-horario',
-  imports: [FormsModule, PanelLateral],
+  imports: [FormsModule, PanelLateral, CampoHora],
   templateUrl: './generar-horario.html',
   styleUrl: './generar-horario.scss'
 })

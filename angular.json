@@ -60,6 +60,11 @@
                   "with": "src/environments/environment.development.ts"
                 }
               ]
+            },
+            "servidor": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
             }
           },
           "defaultConfiguration": "production"
@@ -72,6 +77,9 @@
             },
             "development": {
               "buildTarget": "Front-CarVillamonte:build:development"
+            },
+            "servidor": {
+              "buildTarget": "Front-CarVillamonte:build:servidor"
             }
           },
           "defaultConfiguration": "development"

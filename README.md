@@ -9,6 +9,7 @@ Necesitas Node 20 o superior y la API corriendo en el puerto 5232.
 ```bash
 npm install
 npm start        # http://localhost:4200
+npm run servidor # http://localhost:4200, pero contra la API publicada (la de environment.ts)
 npm run red      # igual, pero visible desde otros equipos de la red (celular, TV)
 npm run build    # compila para producción en dist/
 ```
@@ -22,6 +23,16 @@ localStorage.setItem('car.urlApi', 'http://localhost:5299');   // para volver: l
 ```
 
 En producción, la URL de la API está en `src/environments/environment.ts`.
+
+## Publicar en IIS
+
+`npm run build` deja el sitio en `dist/Front-CarVillamonte/browser/`: se sube el contenido de esa carpeta. Incluye `web.config` (sale de `public/web.config`), que:
+
+- Responde con `index.html` las rutas de Angular (`/atletas`, `/mi-cuenta`…). Sin eso, recargar o abrir un enlace directo da 404. Necesita el módulo **URL Rewrite** de IIS. No toca `/api` ni `/hubs`, por si la API va como aplicación dentro del mismo sitio.
+- Sirve `site.webmanifest` con su tipo (`application/manifest+json`).
+- Pide al navegador no guardar `index.html` en caché, así una versión nueva se ve al instante. Los `.js` y `.css` cambian de nombre en cada compilación.
+
+Antes de compilar, pon en `environment.ts` la dirección pública de la API (o `''` si va en el mismo sitio). Si el front no va en la raíz del sitio sino en una carpeta, compila con `npm run build -- --base-href /carpeta/`.
 
 ## Usuarios de prueba
 
@@ -53,8 +64,8 @@ src/app/
     modelos/       Los DTO de docs/endpoints.md
     ui/            Avisos, confirmaciones, Envio (estado de un formulario) y tamaño de pantalla
     utiles/        Fechas en hora de Perú, textos y búsqueda sin tildes
-  compartido/      Logo, aviso, panel lateral, confirmación, tarjeta de plan…
-public/            favicon.svg/.ico, apple-touch-icon, íconos 192/512 y site.webmanifest
+  compartido/      Logo, aviso, panel lateral, confirmación, tarjeta de plan, campo de hora…
+public/            favicon.svg/.ico, apple-touch-icon, íconos 192/512, site.webmanifest y web.config (IIS)
 src/index.html     Incluye la pantalla de carga con el logo; la quita App al terminar la primera navegación
   diseno/marco/    Menú lateral, encabezado e indicador de tiempo real
   paginas/         acceso, atleta, cuenta, staff, tv
